@@ -109,6 +109,13 @@ The Astro + Sanity engineer reviews them:
 
 Sanity Studio 7 waits until Sanity's own Astro examples move to it (decision log).
 
+**Security overrides.** `overrides` in `package.json` forces fixed versions of packages that the
+Vercel adapter, Sanity's command-line tool, svgo and the link checker pull in (tar, minimatch,
+glob, css-what, smol-toml, js-yaml, path-to-regexp), because their parents hadn't updated yet
+(13th Dec 2026). After a Dependabot update, try removing each override: `npm install`, then
+`npm audit`. If it stays at 0, the override is no longer needed. Keep `npm audit` at 0 and check
+the Security tab's alerts on GitHub.
+
 ## Adding a section
 
 Follow "Add a section" in `README.md`. A section is a schema in `sanity/schemaTypes/sections/`
