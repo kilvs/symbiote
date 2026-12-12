@@ -30,8 +30,8 @@ function contrast(foreground?: string, background?: string) {
   return Math.round(((light + 0.05) / (dark + 0.05)) * 100) / 100
 }
 const pairs = [
-  ['color-text', 'color-background', 'Body text'],
-  ['color-muted', 'color-background', 'Muted text'],
+  ['color-text', 'color-background', 'Body text and links (--link-color)'],
+  ['color-muted', 'color-background', 'Muted text and link hover (--link-hover-color)'],
   ['color-on-accent', 'color-accent', 'Button text'],
   ['color-accent', 'color-background', 'Accent links and outline buttons'],
 ].map(([foreground, background, label]) => ({
