@@ -18,7 +18,11 @@ const {heading, limit, posts} = Astro.props
 
 <style>
   .post-list { display: grid; gap: var(--space-m); padding: var(--space-m) 0 0; list-style: none; }
+  /* Two across on tablets, three on desktops, like the card grid. */
   @media (min-width: 48rem) {
+    .post-list { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 62rem) {
     .post-list { grid-template-columns: repeat(3, 1fr); }
   }
 </style>
