@@ -1,0 +1,33 @@
+---
+// Scroll reveal for sections marked data-reveal (every section after the first).
+// Only sections still below the screen when the page loads are hidden and faded in, so nothing
+// in the first screen ever starts hidden. Skipped for "reduce motion", in the Studio preview,
+// and if this script never runs (content simply shows).
+const {draftMode} = Astro.locals
+---
+
+{
+  !draftMode && (
+    <script>
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const sections = [...document.querySelectorAll<HTMLElement>('[data-reveal]')]
+      if (!reduce && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue
+              entry.target.classList.remove('is-pending')
+              observer.unobserve(entry.target)
+            }
+          },
+          {rootMargin: '0px 0px -10% 0px'},
+        )
+        for (const section of sections) {
+          if (section.getBoundingClientRect().top < innerHeight) continue
+          section.classList.add('is-pending')
+          observer.observe(section)
+        }
+      }
+    </script>
+  )
+}

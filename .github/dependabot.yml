@@ -1,0 +1,37 @@
+# Keeps the starter, and every site cloned from it, on current versions so nothing goes stale.
+# Each Monday Dependabot opens pull requests: minor and patch updates grouped by family, each major
+# update on its own (it may need code changes). Every pull request gets a Vercel preview and the
+# quality checks. How to review them: "Keeping it up to date" in AGENTS.md.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      astro:
+        patterns: ['astro', '@astrojs/*', 'astro-portabletext']
+        update-types: [minor, patch]
+      sanity:
+        patterns: ['sanity', '@sanity/*', 'groq', 'styled-components']
+        update-types: [minor, patch]
+      react:
+        patterns: ['react', 'react-dom', 'react-is', '@types/react', '@types/react-dom']
+        update-types: [minor, patch]
+      vercel:
+        patterns: ['@vercel/*']
+        update-types: [minor, patch]
+      tooling:
+        patterns: ['*']
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']

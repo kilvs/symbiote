@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.astro/
+.vercel/
+.DS_Store
+
+# env: real values stay local
+.env
+.env.*
+!.env.example
+
+# Original font files (TTF, OTF) stay on your machine; npm run fonts makes the WOFF2 the site uses.
+fonts-original/
+
+# Test output
+test-results/
+playwright-report/

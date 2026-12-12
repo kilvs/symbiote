@@ -1,0 +1,65 @@
+# Runs after Vercel finishes a deployment (every preview and production): the accessibility test
+# and the broken link checker, against that deployment.
+# Vercel signals GitHub with a repository_dispatch event (vercel.deployment.success); the older
+# deployment_status event is kept for projects that still send it. Run it by hand from the Actions
+# tab with a URL too. Vercel's own deployment URLs sit behind Vercel login, so add the repo secret
+# VERCEL_AUTOMATION_BYPASS_SECRET (Vercel > Settings > Deployment Protection > Protection Bypass
+# for Automation).
+name: Quality checks
+
+on:
+  repository_dispatch:
+    types: [vercel.deployment.success]
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Site URL to check
+        required: true
+
+jobs:
+  checks:
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: true
+      BASE_URL: ${{ github.event.client_payload.url || github.event.inputs.url || github.event.deployment_status.environment_url || github.event.deployment_status.target_url }}
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+    steps:
+      # A fresh clone has no bypass secret yet, and Vercel's deployment URLs are behind Vercel
+      # login, so skip quietly instead of failing. A run by hand (any URL) always goes ahead.
+      - name: Bypass secret set?
+        id: gate
+        run: |
+          if [ -z "$VERCEL_AUTOMATION_BYPASS_SECRET" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            echo "::notice::Skipped: add the VERCEL_AUTOMATION_BYPASS_SECRET repo secret to run these checks (docs/quality.md)."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          ref: ${{ github.event.client_payload.git.sha || github.event.deployment.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.skip != 'true'
+        with:
+          node-version: lts/*
+          cache: npm
+      # Vercel may send the URL without https://; add it when missing.
+      - name: Site URL
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          u="$BASE_URL"
+          case "$u" in http*) ;; *) u="https://$u" ;; esac
+          echo "BASE_URL=$u" >> "$GITHUB_ENV"
+          echo "Checking $u"
+      - run: npm ci
+        if: steps.gate.outputs.skip != 'true'
+      - run: npx playwright install --with-deps chromium
+        if: steps.gate.outputs.skip != 'true'
+      - name: Accessibility test
+        if: steps.gate.outputs.skip != 'true'
+        run: npm run test:a11y
+      - name: Broken link check
+        if: always() && steps.gate.outputs.skip != 'true'
+        run: npm run check:links

@@ -1,0 +1,85 @@
+---
+// The site header. Each project builds this from its design; keep reading the logo,
+// links and button from Site settings so editors can still change them without code.
+import type {SettingsQueryResult} from '../sanity.types'
+import Link from './Link.astro'
+import Logo from './Logo.astro'
+
+interface Props {
+  settings: SettingsQueryResult
+}
+
+const {settings} = Astro.props
+---
+
+<header class="header">
+  <div class="container header_inner">
+    <a href="/" class="header_logo"><Logo settings={settings} /></a>
+    <button class="header_menu" type="button" aria-expanded="false" aria-label="Menu" aria-controls="site-menu" data-menu-toggle>
+      <span></span><span></span><span></span>
+    </button>
+    <nav aria-label="Main" class="header_nav" id="site-menu">
+      <ul class="header_links">
+        {settings?.navigation?.map((link) => <li><Link link={link} /></li>)}
+      </ul>
+    </nav>
+    <div class="header_button">
+      <Link link={settings?.headerButton ?? null} class="button" />
+    </div>
+  </div>
+</header>
+
+<style>
+  .header { border-bottom: 1px solid var(--color-border); background: var(--color-background); }
+  .header_inner { display: flex; align-items: center; gap: var(--space-m); min-height: 4.5rem; }
+  .header_logo { font-weight: 700; font-size: var(--text-large); text-decoration: none; margin-right: auto; }
+  .header_links { display: flex; gap: var(--space-m); list-style: none; padding: 0; margin: 0; }
+  /* Hover: an underline stretches out from the centre. */
+  .header_links :global(a) {
+    padding-block: 0.25rem;
+    text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 50% 100% / 0 1px no-repeat;
+    transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .header_links :global(a:hover) { background-size: 100% 1px; }
+  .header_menu { display: none; }
+
+  /* Phones: a menu button shows and hides the links and the header button */
+  @media (max-width: 47.9375rem) {
+    .header_inner { flex-wrap: wrap; padding-block: var(--space-s); }
+    .header_menu {
+      display: grid;
+      gap: 5px;
+      padding: var(--space-xs);
+      border: 0;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+    }
+    .header_menu span { display: block; width: 1.4rem; height: 2px; background: currentColor; transition: transform 0.2s, opacity 0.2s; }
+    .header_menu[aria-expanded='true'] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .header_menu[aria-expanded='true'] span:nth-child(2) { opacity: 0; }
+    .header_menu[aria-expanded='true'] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+    .header_nav,
+    .header_button { display: none; width: 100%; }
+    .header[data-open] .header_nav,
+    .header[data-open] .header_button { display: block; }
+    .header_links { flex-direction: column; gap: 0; }
+    .header_links li { border-top: 1px solid var(--color-border); }
+    .header_links :global(a) { display: block; padding-block: var(--space-s); }
+    .header_button { padding-bottom: var(--space-s); }
+  }
+</style>
+
+<script>
+  // Phones: the menu button shows and hides the menu. Listening on the document keeps it
+  // working when the editor preview swaps the header in place.
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('[data-menu-toggle]')
+    const header = button?.closest('header')
+    if (!button || !header) return
+    const open = !header.hasAttribute('data-open')
+    header.toggleAttribute('data-open', open)
+    button.setAttribute('aria-expanded', String(open))
+  })
+</script>

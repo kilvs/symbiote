@@ -1,0 +1,172 @@
+---
+import '../styles/global.css'
+// Starter demo only: the symbiote look (liquid section edges). Remove when a build starts.
+import '../styles/demo.css'
+
+import {stegaClean} from '@sanity/client/stega'
+import {VisualEditing} from '@sanity/astro/visual-editing'
+import Analytics from '@vercel/analytics/astro'
+import SpeedInsights from '@vercel/speed-insights/astro'
+
+import Footer from '../components/Footer.astro'
+import Header from '../components/Header.astro'
+import Motion from '../components/Motion.astro'
+import {toJsonLd} from '../lib/json-ld'
+import {settingsQuery} from '../lib/queries'
+import {loadQuery} from '../lib/sanity'
+
+interface Seo {
+  title: string | null
+  description: string | null
+  image: string | null
+  canonical: string | null
+  noIndex: boolean | null
+  schemaMarkup: string | null
+}
+
+interface CustomCode {
+  head: string | null
+  footer: string | null
+}
+
+interface Props {
+  title: string
+  seo?: Partial<Seo> | null
+  customCode?: CustomCode | null
+  /** Schema objects built in code, such as a blog post's Article schema. */
+  schema?: object[]
+}
+
+const {draftMode} = Astro.locals
+const settings = await loadQuery(settingsQuery, {}, draftMode)
+const {title, seo, customCode, schema = []} = Astro.props
+
+// Page SEO wins; empty fields fall back to Site settings, like Webflow's page settings.
+const siteName = stegaClean(settings?.siteName) ?? 'Website'
+const metaTitle = stegaClean(seo?.title) || `${stegaClean(title)} | ${siteName}`
+const description = stegaClean(seo?.description || settings?.seo?.description)
+const ogImage = seo?.image || settings?.seo?.image
+
+// Site settings > General. Site URL sets the domain for canonical tags; a page can point elsewhere.
+const siteUrl = stegaClean(settings?.siteUrl) || Astro.site
+const canonical = new URL(stegaClean(seo?.canonical) || Astro.url.pathname, siteUrl)
+const language = stegaClean(settings?.language) || 'en'
+const favicon = settings?.favicon ?? '/favicon.svg'
+
+// Site settings > Integrations. An ID only reaches the page if it has the right shape,
+// so a typo can't inject code. Like custom code, none of it runs in the editor preview.
+const integrations = draftMode ? null : settings?.integrations
+const ga4Id = matchId(integrations?.ga4Id, /^G-[A-Z0-9]+$/)
+const gtmId = matchId(integrations?.gtmId, /^GTM-[A-Z0-9]+$/)
+const verification = stegaClean(settings?.integrations?.googleVerification)?.match(/content="([^"]+)"/)?.[1]
+  ?? stegaClean(settings?.integrations?.googleVerification)?.trim()
+
+function matchId(value: string | null | undefined, shape: RegExp) {
+  const id = stegaClean(value)?.trim()
+  return id && shape.test(id) ? id : null
+}
+
+// Schema markup: site-wide (Site settings), this page's own, and any built in code.
+const schemas = [settings?.seo?.schemaMarkup, seo?.schemaMarkup, ...schema].map(toJsonLd).filter(Boolean)
+
+// Custom code: site-wide first, then this page's. Never in the editor preview, so editing
+// doesn't fire analytics and broken code can't lock editors out of the Visual tab.
+const codeBlocks = draftMode ? [] : [settings?.customCode, customCode]
+const headCode = codeBlocks.map((code) => code?.head).filter(Boolean)
+const footerCode = codeBlocks.map((code) => code?.footer).filter(Boolean)
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{metaTitle}</title>
+    {description && <meta name="description" content={description} />}
+    {seo?.noIndex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    {/* Images come from Sanity's CDN: connect to it early so the main image arrives sooner. */}
+    <link rel="preconnect" href="https://cdn.sanity.io" />
+    <link rel="icon" href={favicon} />
+    {settings?.webclip && <link rel="apple-touch-icon" href={`${settings.webclip}?w=256&h=256&fit=crop&fm=png`} />}
+    {verification && <meta name="google-site-verification" content={verification} />}
+    <meta property="og:title" content={metaTitle} />
+    <meta property="og:site_name" content={siteName} />
+    {language.includes('-') && <meta property="og:locale" content={language.replace('-', '_')} />}
+    <meta property="og:url" content={canonical} />
+    {description && <meta property="og:description" content={description} />}
+    {ogImage && <meta property="og:image" content={`${ogImage}?w=1200&h=630&fit=crop`} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    {schemas.map((json) => <script is:inline type="application/ld+json" set:html={json} />)}
+    {gtmId && (
+      <script is:inline define:vars={{gtmId}}>
+        (function (w, d, s, l, i) {
+          w[l] = w[l] || []
+          w[l].push({'gtm.start': new Date().getTime(), event: 'gtm.js'})
+          const f = d.getElementsByTagName(s)[0]
+          const j = d.createElement(s)
+          j.async = true
+          j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i
+          f.parentNode.insertBefore(j, f)
+        })(window, document, 'script', 'dataLayer', gtmId)
+      </script>
+    )}
+    {ga4Id && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} />}
+    {ga4Id && (
+      <script is:inline define:vars={{ga4Id}}>
+        window.dataLayer = window.dataLayer || []
+        window.gtag = function () { window.dataLayer.push(arguments) }
+        window.gtag('js', new Date())
+        window.gtag('config', ga4Id)
+      </script>
+    )}
+    {headCode.map((code) => <Fragment set:html={code} />)}
+  </head>
+  <body>
+    {gtmId && (
+      <noscript>
+        <iframe src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`} height="0" width="0" style="display:none;visibility:hidden" />
+      </noscript>
+    )}
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header settings={settings} />
+    <main id="main"><slot /></main>
+    <Footer settings={settings} />
+    {draftMode && <a class="exit-preview" href={`/api/draft-mode/disable?redirect=${Astro.url.pathname}`} data-astro-prefetch="false">Exit preview</a>}
+    {/* "in-place": typed text shows instantly, then the page quietly syncs with the server.
+        Experimental in @sanity/astro; the default (a full reload) can miss a fast edit. */}
+    {footerCode.map((code) => <Fragment set:html={code} />)}
+    <Motion />
+    {/* Rendered only in preview, so visitors don't download its loader script. */}
+    {draftMode && <VisualEditing enabled experimental_refreshStrategy="in-place" />}
+    {/* Vercel's tools load after the page and only when switched on in Site settings > Integrations. */}
+    {integrations?.vercelSpeedInsights && <SpeedInsights />}
+    {integrations?.vercelAnalytics && <Analytics />}
+  </body>
+</html>
+
+<style>
+  /* Hidden until a keyboard user tabs to it, then it jumps past the header. */
+  .skip-link {
+    position: absolute;
+    top: var(--space-xs);
+    left: var(--space-xs);
+    z-index: 100;
+    padding: var(--space-xs) var(--space-s);
+    border-radius: var(--radius);
+    background: var(--color-text);
+    color: var(--color-background);
+    transform: translateY(-200%);
+  }
+  .skip-link:focus { transform: none; }
+  .exit-preview {
+    position: fixed;
+    bottom: var(--space-s);
+    left: var(--space-s);
+    padding: var(--space-xs) var(--space-s);
+    border-radius: var(--radius);
+    background: var(--color-text);
+    color: var(--color-background);
+    font-size: var(--text-small);
+  }
+</style>

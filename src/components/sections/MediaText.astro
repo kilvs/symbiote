@@ -1,0 +1,46 @@
+---
+import {stegaClean} from '@sanity/client/stega'
+import {isImageWithAsset, SanityImage} from '@sanity/astro/image'
+
+import {imageLoading, imageSizes, imageWidths} from '../../lib/images'
+import type {SectionOf} from '../../lib/types'
+import Link from '../Link.astro'
+import RichText from '../RichText.astro'
+
+type Props = SectionOf<'mediaText'> & {priority?: boolean}
+
+const {heading, body, button, image, imagePosition, priority} = Astro.props
+---
+
+<section class="section">
+  <div class:list={['container media-text', {'is-image-right': stegaClean(imagePosition) === 'right'}]}>
+    {isImageWithAsset(image) && (
+      <SanityImage
+        class="media-text_image"
+        src={image}
+        alt={image.alt ?? ''}
+        width={900}
+        height={700}
+        widths={imageWidths}
+        sizes={imageSizes.half}
+        {...imageLoading(priority)}
+      />
+    )}
+    <div class="stack">
+      {heading && <h2>{heading}</h2>}
+      <RichText value={body} />
+      <Link link={button} class="button" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .media-text { display: grid; gap: var(--space-l); align-items: center; }
+  .media-text :global(.media-text_image) { width: 100%; border-radius: calc(var(--radius) * 2); }
+  .media-text :global(p) { color: var(--color-muted); font-size: var(--text-large); }
+
+  @media (min-width: 62rem) {
+    .media-text { grid-template-columns: 1fr 1fr; }
+    .is-image-right :global(.media-text_image) { order: 2; }
+  }
+</style>

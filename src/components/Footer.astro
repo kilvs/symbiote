@@ -1,0 +1,22 @@
+---
+// The site footer. Each project builds this from its design, reading its text from Site settings.
+import type {SettingsQueryResult} from '../sanity.types'
+
+interface Props {
+  settings: SettingsQueryResult
+}
+
+const {settings} = Astro.props
+---
+
+<footer class="footer">
+  <div class="container footer_inner">
+    <span>© {new Date().getFullYear()} {settings?.siteName}</span>
+    {settings?.footerText && <p>{settings.footerText}</p>}
+  </div>
+</footer>
+
+<style>
+  .footer { padding-block: var(--space-l); border-top: 1px solid var(--color-border); color: var(--color-muted); font-size: var(--text-small); }
+  .footer_inner { display: flex; justify-content: space-between; gap: var(--space-m); flex-wrap: wrap; }
+</style>

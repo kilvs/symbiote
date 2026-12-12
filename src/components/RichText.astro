@@ -1,0 +1,32 @@
+---
+import {PortableText} from 'astro-portabletext'
+
+import RichTextImage from './RichTextImage.astro'
+import RichTextLink from './RichTextLink.astro'
+
+interface Props {
+  value: unknown[] | null
+}
+
+const {value} = Astro.props
+---
+
+{value && (
+  <div class="rich-text">
+    <PortableText value={value as never} components={{type: {imageWithAlt: RichTextImage}, mark: {link: RichTextLink}}} />
+  </div>
+)}
+
+<style>
+  .rich-text :global(> * + *) { margin-top: var(--space-s); }
+  .rich-text :global(:is(h2, h3, h4)) { margin-top: var(--space-l); }
+  .rich-text :global(blockquote) { padding-left: var(--space-m); border-left: 3px solid var(--color-accent); font-size: var(--text-large); }
+  .rich-text :global(img) { border-radius: var(--radius); }
+  /* Links keep an underline (colour alone isn't enough); on hover it thickens and brightens. */
+  .rich-text :global(a) {
+    text-decoration-color: var(--color-muted);
+    text-decoration-thickness: 1px;
+    transition: text-decoration-color 0.25s ease, text-decoration-thickness 0.25s ease;
+  }
+  .rich-text :global(a:hover) { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+</style>

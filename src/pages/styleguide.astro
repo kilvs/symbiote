@@ -1,0 +1,195 @@
+---
+// Style guide: every token and shared class on one page, read straight from global.css, so it
+// never goes out of date. Hidden from Google and the sitemap. It only runs when someone opens it,
+// so it costs the rest of the site nothing.
+import Layout from '../layouts/Layout.astro'
+import css from '../styles/global.css?raw'
+
+// The variables in the :root block of global.css, in order.
+const root = css.match(/:root\s*{([\s\S]*?)}/)?.[1] ?? ''
+const tokens = [...root.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => ({name, value: value.trim()}))
+const group = (prefix: string) => tokens.filter((token) => token.name.startsWith(prefix))
+const colors = group('color-')
+const textSizes = group('text-')
+const spaces = group('space-')
+const others = tokens.filter((token) => !/^(color|text|space|font)-/.test(token.name))
+
+// WCAG contrast between two hex colours: 4.5 or more passes for body text, 3 for large text.
+const hexValue = (name: string) => colors.find((color) => color.name === name)?.value
+function luminance(hex: string) {
+  const full = hex.replace('#', '').replace(/^(.)(.)(.)$/, '$1$1$2$2$3$3')
+  const [r, g, b] = [0, 2, 4].map((i) => {
+    const channel = parseInt(full.slice(i, i + 2), 16) / 255
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+function contrast(foreground?: string, background?: string) {
+  if (!foreground?.startsWith('#') || !background?.startsWith('#')) return null
+  const [light, dark] = [luminance(foreground), luminance(background)].sort((a, b) => b - a)
+  return Math.round(((light + 0.05) / (dark + 0.05)) * 100) / 100
+}
+const pairs = [
+  ['color-text', 'color-background', 'Body text'],
+  ['color-muted', 'color-background', 'Muted text'],
+  ['color-on-accent', 'color-accent', 'Button text'],
+  ['color-accent', 'color-background', 'Accent links and outline buttons'],
+].map(([foreground, background, label]) => ({
+  foreground,
+  background,
+  label,
+  ratio: contrast(hexValue(foreground), hexValue(background)),
+}))
+---
+
+<Layout title="Style guide" seo={{noIndex: true}}>
+  <section class="section">
+    <div class="container stack">
+      <h1>Style guide</h1>
+      <p class="styleguide_intro">
+        The design tokens and shared classes from <code>src/styles/global.css</code>. Change a token there and every
+        page follows.
+      </p>
+    </div>
+  </section>
+
+  <section class="section styleguide_block">
+    <div class="container stack">
+      <h2>Colours</h2>
+      <ul class="styleguide_swatches">
+        {
+          colors.map((color) => (
+            <li class="styleguide_swatch">
+              <span class="styleguide_chip" style={`background: var(--${color.name})`} />
+              <code>--{color.name}</code>
+              <span class="styleguide_value">{color.value}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h3>Contrast</h3>
+      <p class="styleguide_note">Body text needs 4.5 or more. Large text (24px, or 19px bold) needs 3 or more.</p>
+      <table class="styleguide_table">
+        <thead><tr><th scope="col">Pair</th><th scope="col">Sample</th><th scope="col">Ratio</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+          {
+            pairs.map((pair) => (
+              <tr>
+                <td>{pair.label}</td>
+                <td>
+                  <span class="styleguide_sample" style={`color: var(--${pair.foreground}); background: var(--${pair.background})`}>
+                    Sample text
+                  </span>
+                </td>
+                <td>{pair.ratio ?? 'n/a'}</td>
+                <td>
+                  {pair.ratio === null
+                    ? 'Not a hex colour'
+                    : pair.ratio >= 4.5
+                      ? 'Passes'
+                      : pair.ratio >= 3
+                        ? 'Large text only'
+                        : 'Fails'}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section styleguide_block">
+    <div class="container stack">
+      <h2>Type</h2>
+      <p class="styleguide_value">Body font: {tokens.find((t) => t.name === 'font-body')?.value}</p>
+      <p class="styleguide_value">Heading font: {tokens.find((t) => t.name === 'font-heading')?.value}</p>
+      <div class="stack styleguide_type">
+        {/* Shown as paragraphs so the page keeps one real h1 and a clean outline. */}
+        <p class="styleguide_demo" style="font-size: var(--text-h1)">Heading 1</p>
+        <p class="styleguide_demo" style="font-size: var(--text-h2)">Heading 2</p>
+        <p class="styleguide_demo" style="font-size: var(--text-h3)">Heading 3</p>
+        <p>Body text. The quick brown fox jumps over the lazy dog, with a <a href="#main">text link</a> in it.</p>
+      </div>
+      <ul class="styleguide_list">
+        {
+          textSizes.map((size) => (
+            <li>
+              <span style={`font-size: var(--${size.name})`}>Aa</span>
+              <code>--{size.name}</code>
+              <span class="styleguide_value">{size.value}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section styleguide_block">
+    <div class="container stack">
+      <h2>Spacing</h2>
+      <ul class="styleguide_list">
+        {
+          spaces.map((space) => (
+            <li>
+              <span class="styleguide_bar" style={`width: var(--${space.name})`} />
+              <code>--{space.name}</code>
+              <span class="styleguide_value">{space.value}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h3>Other tokens</h3>
+      <ul class="styleguide_list">
+        {
+          others.map((token) => (
+            <li>
+              <code>--{token.name}</code>
+              <span class="styleguide_value">{token.value}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section styleguide_block">
+    <div class="container stack">
+      <h2>Shared classes</h2>
+      <div class="styleguide_buttons">
+        <a class="button" href="#main">.button</a>
+        <a class="button is-secondary" href="#main">.button.is-secondary</a>
+      </div>
+      <p class="styleguide_note">
+        <code>.container</code> centres content at <code>--container</code> wide. <code>.section</code> adds the
+        vertical space between sections. <code>.stack</code> spaces its children evenly.
+        <code>.visually-hidden</code> hides text from the screen but keeps it for screen readers.
+      </p>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .styleguide_intro, .styleguide_note { color: var(--color-muted); max-width: var(--width-text); }
+  .styleguide_block { padding-block: var(--space-l); border-top: 1px solid var(--color-border); }
+  .styleguide_value { color: var(--color-muted); font-size: var(--text-small); }
+  .styleguide_swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: var(--space-m);
+    padding: 0;
+    list-style: none;
+  }
+  .styleguide_swatch { display: grid; gap: var(--space-xs); }
+  .styleguide_chip { height: 4.5rem; border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--color-border); }
+  .styleguide_table { width: 100%; border-collapse: collapse; font-size: var(--text-small); }
+  .styleguide_table :is(th, td) { padding: var(--space-xs); border-bottom: 1px solid var(--color-border); text-align: left; }
+  .styleguide_sample { display: inline-block; padding: 0.25rem var(--space-xs); border-radius: calc(var(--radius) / 2); }
+  .styleguide_demo { font-family: var(--font-heading); font-weight: 700; line-height: 1.15; }
+  .styleguide_list { display: grid; gap: var(--space-s); padding: 0; list-style: none; }
+  .styleguide_list li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); }
+  .styleguide_bar { display: inline-block; height: 1rem; background: var(--color-accent); border-radius: 2px; }
+  .styleguide_buttons { display: flex; flex-wrap: wrap; gap: var(--space-s); }
+</style>

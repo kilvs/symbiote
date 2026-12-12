@@ -1,0 +1,23 @@
+---
+import {stegaClean} from '@sanity/client/stega'
+
+import type {SectionOf} from '../../lib/types'
+import Link from '../Link.astro'
+
+type Props = SectionOf<'cta'>
+
+const {heading, text, button, theme} = Astro.props
+---
+
+<section class="section">
+  <div class:list={['container cta stack', stegaClean(theme) === 'light' ? 'panel' : 'is-inverted']}>
+    <h2>{heading}</h2>
+    {text && <p>{text}</p>}
+    <Link link={button} class="button" />
+  </div>
+</section>
+
+<style>
+  .cta { padding: var(--space-xl) var(--space-l); border-radius: calc(var(--radius) * 2); text-align: center; }
+  .cta p { max-width: var(--width-narrow); margin-inline: auto; font-size: var(--text-large); color: var(--color-muted); }
+</style>

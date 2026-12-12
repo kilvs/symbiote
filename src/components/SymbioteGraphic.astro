@@ -1,0 +1,113 @@
+---
+// The starter's demo visual: two strands of living goo wound into a helix that runs across the
+// hero and spins along its length. The strands are thick liquid: uneven, swollen in places and
+// pulled thin in others. They fuse where they cross, webs between them stretch and snap as the
+// band breathes, and a few tendrils lash out and whip back in. One colour only: depth comes from
+// overlap and thickness, not from greys.
+// One inline SVG, animated with CSS only (no image to download, no JavaScript). Decorative, so
+// screen readers skip it. Each build replaces this with its own visual, or removes it.
+const half = 300 // width of half a twist
+const swing = 58 // how far a strand rises above or drops below the middle line
+const mid = 140
+
+// Where the first strand is at x: above the line for half a twist, below for the next.
+// The second strand mirrors it.
+const wave = (x: number) => {
+  const u = (x % half) / half
+  const side = Math.floor(x / half) % 2 ? 1 : -1
+  return {y: side * 4 * swing * u * (1 - u), slope: (side * 4 * swing * (1 - 2 * u)) / half}
+}
+// Everything is drawn twice, 1200 apart, so the band can slide by 1200 and loop without a seam.
+const twice = <T extends {x: number}>(list: T[]) => [...list, ...list.map((item) => ({...item, x: item.x + 1200}))]
+
+// Swellings along each strand: [x, length, thickness]. Uneven on purpose.
+const swellings = [
+  [[40, 30, 15], [150, 46, 22], [262, 24, 17], [318, 34, 25], [470, 52, 19], [585, 28, 23], [700, 38, 16], [905, 44, 26], [1120, 36, 20]],
+  [[95, 36, 24], [210, 26, 15], [300, 30, 20], [395, 48, 18], [530, 22, 16], [640, 40, 26], [790, 50, 20], [1060, 42, 23], [1175, 28, 17]],
+].map((list, strand) => {
+  const flip = strand ? -1 : 1
+  return twice(list.map(([x, rx, ry]) => ({x, rx, ry}))).map((s) => {
+    const {y, slope} = wave(s.x)
+    return {...s, y: mid + flip * y, tilt: Math.round((flip * Math.atan(slope) * 180) / Math.PI), delay: -(s.x % 4)}
+  })
+})
+// Webs hang between the strands. Tendrils grow out of a strand, away from the middle.
+const webs = twice([272, 338, 560, 655, 930, 1100].map((x) => ({x})))
+const tendrils = twice([{x: 165, flip: 1}, {x: 470, flip: 1}, {x: 760, flip: -1}, {x: 1040, flip: 1}]).map((t) => {
+  const y = t.flip * wave(t.x).y
+  return {...t, y: mid + y + Math.sign(y) * 20, root: y < 0 ? '100%' : '0%'}
+})
+---
+
+<svg class="symbiote" viewBox="0 0 1200 280" aria-hidden="true" focusable="false">
+  <defs>
+    {/* The "goo": blur the shapes together, then sharpen the edge back, so shapes that touch fuse
+        and thin ones melt away. The filter covers the whole viewBox, so nothing is clipped. */}
+    <filter id="symbiote-goo" filterUnits="userSpaceOnUse" x="0" y="0" width="1200" height="280">
+      <feGaussianBlur stdDeviation="8" />
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
+    </filter>
+  </defs>
+  <g filter="url(#symbiote-goo)">
+    <g class="symbiote_body">
+      <g class="symbiote_flow">
+        {webs.map((w) => <ellipse class="symbiote_web" cx={w.x} cy={mid} rx="9" ry={Math.abs(wave(w.x).y)} style={`animation-delay: ${-2.5 - (w.x % 5) / 2}s`} />)}
+        {
+          swellings.map((list, strand) => (
+            <g>
+              <path class="symbiote_thread" d={`M0 ${mid}q${half / 2} ${(strand ? 2 : -2) * swing} ${half} 0${`t${half} 0`.repeat(8)}`} />
+              {list.map((s) => <ellipse class="symbiote_swell" cx={s.x} cy={s.y} rx={s.rx} ry={s.ry} style={`rotate: ${s.tilt}deg; animation-delay: ${s.delay}s`} />)}
+              {tendrils.filter((t) => (t.flip < 0 ? strand : !strand)).map((t) => <ellipse class="symbiote_tendril" cx={t.x} cy={t.y} rx="10" ry="27" style={`transform-origin: 50% ${t.root}; rotate: ${(t.x % 40) - 20}deg; animation-delay: ${-(t.x % 6)}s`} />)}
+            </g>
+          ))
+        }
+      </g>
+    </g>
+  </g>
+</svg>
+
+<style>
+  /* The band fades out at both ends, so it seems to flow in from one edge and out at the other. */
+  .symbiote {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .symbiote_body * { fill: var(--color-text); transform-box: fill-box; transform-origin: center; }
+  /* Breathing: the strands swell apart, then draw together. It starts (and pauses) swollen. */
+  .symbiote_body { transform-origin: 50% 50%; animation: symbiote-breathe 7s ease-in-out -3.5s infinite; }
+  /* The twist: a helix turning on its axis looks, from the side, like its waves sliding along. */
+  .symbiote_flow { animation: symbiote-flow 18s linear infinite; }
+  .symbiote_body .symbiote_thread { fill: none; stroke: var(--color-text); stroke-width: 16; }
+  .symbiote_swell { animation: symbiote-swell 4s ease-in-out infinite; }
+  .symbiote_tendril { animation: symbiote-lash 6s ease-in infinite; }
+  /* Same 7s as the breath: a web is pulled thin and snaps as the strands part, then grows back. */
+  .symbiote_web { animation: symbiote-web 7s ease-in infinite; }
+
+  @keyframes symbiote-breathe {
+    0%, 100% { transform: scaleY(0.74); }
+    45%, 55% { transform: scaleY(1.08); }
+  }
+  @keyframes symbiote-flow {
+    to { transform: translateX(-1200px); }
+  }
+  @keyframes symbiote-swell {
+    0%, 100% { transform: scale(0.8, 0.9); }
+    50% { transform: scale(1.1, 1.12); }
+  }
+  @keyframes symbiote-web {
+    0%, 100% { transform: scaleX(1.4); }
+    42% { transform: scaleX(0.6); }
+    46%, 86% { transform: scaleX(0); }
+  }
+  /* Coiled most of the time, then a fast whip out and a snap back. */
+  @keyframes symbiote-lash {
+    0%, 58%, 82%, 100% { transform: scale(1, 0.1); }
+    64% { transform: scale(0.75, 1.1); animation-timing-function: ease-out; }
+    72% { transform: scale(0.9, 0.85); }
+  }
+  /* "Reduce motion": everything holds still, mid-twist. */
+  @media (prefers-reduced-motion: reduce) {
+    .symbiote * { animation-play-state: paused; }
+  }
+</style>
