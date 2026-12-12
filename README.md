@@ -118,7 +118,8 @@ cookie never reaches other visitors, and those pages are never cached.
    ([`docs/quality.md`](docs/quality.md)).
 
 **Once per account vs per project.** The Vercel GitHub app's permissions are accepted once per
-GitHub account. The read token, CORS origin and GitHub secrets (`VERCEL_AUTOMATION_BYPASS_SECRET`,
+GitHub account. The read token, CORS origin, Vercel's **repository_dispatch Events** switch (Settings > Git, so
+the checks start after each deploy) and GitHub secrets (`VERCEL_AUTOMATION_BYPASS_SECRET`,
 `SANITY_BACKUP_TOKEN`) belong to each project: set them on real client builds; a demo or test clone
 can skip the secrets (those workflows skip themselves).
 
