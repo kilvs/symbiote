@@ -22,11 +22,7 @@ const {value} = Astro.props
   .rich-text :global(:is(h2, h3, h4)) { margin-top: var(--space-l); }
   .rich-text :global(blockquote) { padding-left: var(--space-m); border-left: 3px solid var(--color-accent); font-size: var(--text-large); }
   .rich-text :global(img) { border-radius: var(--radius); }
-  /* Links keep an underline (colour alone isn't enough); on hover it thickens and brightens. */
-  .rich-text :global(a) {
-    text-decoration-color: var(--color-muted);
-    text-decoration-thickness: 1px;
-    transition: text-decoration-color 0.25s ease, text-decoration-thickness 0.25s ease;
-  }
-  .rich-text :global(a:hover) { text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+  /* Links in running text keep a plain, still underline so they stand out without relying on
+     colour (WCAG 1.4.1). The hover is the colour shift from the link tokens in global.css. */
+  .rich-text :global(a) { text-decoration-thickness: 1px; }
 </style>
