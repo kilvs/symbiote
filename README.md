@@ -32,19 +32,22 @@ npm run dev
 1. On GitHub, open the starter repo and press **Use this template > Create a new repository**. The
    new repo starts with one clean commit, no history, and keeps Dependabot and the workflows.
    Clone it, then:
-2. Create a Sanity project: `npx sanity projects create "<Client name>"` (or sanity.io/manage).
-3. Put its project ID in `sanity/env.ts`.
-4. Allow the site to talk to Sanity from the browser:
-   `npx sanity cors add http://localhost:4321 --credentials` (and the live domain later).
-5. Make a read token for previews: sanity.io/manage > project > API > Tokens > Add API token,
-   role **Viewer**. Paste it into `.env` as `SANITY_API_READ_TOKEN`.
-6. Optional demo content: `npm run seed`.
-7. `npm run schema:deploy` so AI agents (Sanity MCP) can see the content model.
+2. `npx sanity login` once per machine, then `npm run setup` (asks for the project name; or
+   `npm run setup -- --name "<Client name>" --org <organization id>`). It creates the Sanity
+   project, writes its ID into `sanity/env.ts`, allows `localhost:4321`, saves a Viewer preview
+   token in `.env` and deploys the schema. `--seed` also imports the demo content.
+3. Commit `sanity/env.ts`. `.env` stays on the machine.
+
+The same by hand: `npx sanity projects create`, put the ID in `sanity/env.ts`,
+`npx sanity cors add http://localhost:4321 --credentials`, a Viewer token from sanity.io/manage >
+API > Tokens into `.env`, then `npm run schema:deploy`.
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
+| `npm run setup` | New project in one go: Sanity project, `sanity/env.ts`, CORS, preview token in `.env`, schema deploy (`--seed` adds the demo content) |
+| `npm run new:section "<name>"` | Scaffold a section: schema, component, registration, thumbnail, typegen |
 | `npm run dev` | Website and Studio on localhost:4321 |
 | `npm run build` | Production build, as Vercel runs it |
 | `npm run check` | Type check every file |
@@ -79,6 +82,9 @@ docs/                   Field reference, Webflow comparison, AI agents
 
 Each section has two halves with the same name: a schema in Sanity (its fields) and an Astro
 component (how it looks).
+
+Quickest: `npm run new:section "quote"` writes steps 1, 3, 4, 5 and 6 for you, then fill in the
+fields and markup. By hand:
 
 1. **Schema:** copy `sanity/schemaTypes/sections/cta.ts` to `quote.ts`, rename `name: 'quote'`,
    set its fields. Keep `backgroundField()` and `anchorField()` (copied from `cta.ts`), so every
