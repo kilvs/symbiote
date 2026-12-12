@@ -1,0 +1,24 @@
+---
+import type {SectionOf} from '../../lib/types'
+import PostCard from '../PostCard.astro'
+
+type Props = SectionOf<'postList'>
+
+const {heading, limit, posts} = Astro.props
+---
+
+<section class="section">
+  <div class="container stack">
+    {heading && <h2>{heading}</h2>}
+    <ul class="post-list">
+      {posts.slice(0, limit ?? 3).map((post) => <li><PostCard post={post} /></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .post-list { display: grid; gap: var(--space-m); padding: var(--space-m) 0 0; list-style: none; }
+  @media (min-width: 48rem) {
+    .post-list { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

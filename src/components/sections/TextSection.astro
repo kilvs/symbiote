@@ -1,0 +1,19 @@
+---
+import type {SectionOf} from '../../lib/types'
+import RichText from '../RichText.astro'
+
+type Props = SectionOf<'textSection'>
+
+const {body} = Astro.props
+---
+
+<section class="section">
+  <div class="container text-section">
+    <RichText value={body} />
+  </div>
+</section>
+
+<style>
+  .text-section { max-width: var(--width-text); }
+  .text-section :global(p) { color: var(--color-muted); font-size: var(--text-large); }
+</style>

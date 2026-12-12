@@ -1,0 +1,67 @@
+---
+import {stegaClean} from '@sanity/client/stega'
+
+import GooEdge from './GooEdge.astro'
+import {createDataAttribute} from '@sanity/visual-editing/create-data-attribute'
+
+import {dataset, projectId, studioPath} from '../../sanity/env'
+import type {Section} from '../lib/types'
+import CardGrid from './sections/CardGrid.astro'
+import Cta from './sections/Cta.astro'
+import Faq from './sections/Faq.astro'
+import Hero from './sections/Hero.astro'
+import MediaText from './sections/MediaText.astro'
+import PostList from './sections/PostList.astro'
+import TextSection from './sections/TextSection.astro'
+
+interface Props {
+  documentId: string
+  documentType: string
+  sections: Section[] | null
+}
+
+// Each Sanity section type and the Astro component that draws it.
+const components = {
+  hero: Hero,
+  textSection: TextSection,
+  mediaText: MediaText,
+  cardGrid: CardGrid,
+  cta: Cta,
+  faq: Faq,
+  postList: PostList,
+} satisfies Record<Section['_type'], unknown>
+
+const {documentId, documentType, sections} = Astro.props
+const {draftMode} = Astro.locals
+
+// In the visual editor, this marks each section so editors can click, drag to reorder,
+// duplicate or remove it. Visitors never get these attributes.
+const editAttribute = (key: string) =>
+  draftMode
+    ? createDataAttribute({projectId, dataset, baseUrl: studioPath, id: documentId, type: documentType})(
+        `sections[_key=="${key}"]`,
+      )
+    : undefined
+---
+
+{
+  sections?.map((section, index) => {
+    const Component = components[section._type]
+    return (
+      <div
+        class:list={['page-section', {'is-inverted': stegaClean(section.background) === 'inverted'}]}
+        id={stegaClean(section.anchorId) || undefined}
+        data-sanity={editAttribute(section._key)}
+        data-reveal={index > 0 ? '' : undefined}
+      >
+        {/* Starter demo only: goo tendrils joining inverted sections to their neighbours. */}
+        {stegaClean(section.background) === 'inverted' && (<><GooEdge edge="top" /><GooEdge edge="bottom" /></>)}
+        {/* data-reveal: sections after the first fade in on scroll (see Motion.astro). The first
+            section never does: nothing in the first screen starts hidden (docs/motion.md). */}
+        {/* TypeScript can't pair each section with its component inside a loop; the map above does. */}
+        {/* The first section holds the page's main image, so it loads first. */}
+        <Component {...(section as any)} priority={index === 0} />
+      </div>
+    )
+  })
+}

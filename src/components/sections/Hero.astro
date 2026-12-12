@@ -1,0 +1,64 @@
+---
+import {stegaClean} from '@sanity/client/stega'
+import {isImageWithAsset, SanityImage} from '@sanity/astro/image'
+
+import {imageLoading, imageSizes, imageWidths} from '../../lib/images'
+import type {SectionOf} from '../../lib/types'
+import Link from '../Link.astro'
+import SymbioteGraphic from '../SymbioteGraphic.astro'
+
+type Props = SectionOf<'hero'> & {priority?: boolean}
+
+const {heading, text, buttons, image, layout, priority} = Astro.props
+const cleanLayout = stegaClean(layout) ?? 'split'
+---
+
+<section class:list={['section hero', `is-${cleanLayout}`]}>
+  <div class="container hero_inner">
+    <div class="hero_content stack">
+      <h1>{heading}</h1>
+      {text && <p class="hero_text">{text}</p>}
+      {buttons?.length ? (
+        <div class="hero_buttons">
+          {buttons.map((button, index) => <Link link={button} class:list={['button', {'is-secondary': index > 0}]} />)}
+        </div>
+      ) : null}
+    </div>
+    {isImageWithAsset(image) && (
+      <SanityImage
+        class="hero_image"
+        src={image}
+        alt={image.alt ?? ''}
+        width={1200}
+        height={900}
+        widths={imageWidths}
+        sizes={cleanLayout === 'split' ? imageSizes.half : imageSizes.full}
+        {...imageLoading(priority)}
+      />
+    )}
+    {/* Starter demo only: a hero without an image shows the symbiote graphic (under the text when
+        centred). Replace or remove it when building a client's hero. */}
+    {!isImageWithAsset(image) && <div class="hero_visual"><SymbioteGraphic /></div>}
+  </div>
+</section>
+
+<style>
+  .hero { padding-block: clamp(4rem, 3rem + 6vw, 9rem); overflow-x: clip; }
+  .hero_inner { display: grid; gap: var(--space-l); align-items: center; }
+  .is-split .hero_visual { max-height: 32rem; overflow: hidden; }
+  /* Centred: the band runs the full screen width, its ends off-screen. */
+  .is-center .hero_visual { width: 100vw; margin: calc(var(--space-l) * -1) 0 0 calc(50% - 50vw); }
+  /* The band has room above it built in, so a hero with it starts a little higher. */
+  .hero.is-center:has(.hero_visual) { padding-top: clamp(3rem, 2rem + 3vw, 5rem); padding-bottom: 0; }
+  .is-center .hero_content :global(h1) { font-size: clamp(2.5rem, 1.5rem + 4.5vw, 5rem); }
+  .is-center .hero_text { margin-inline: auto; }
+  .hero_text { font-size: var(--text-large); color: var(--color-muted); max-width: var(--width-narrow); }
+  .hero_buttons { display: flex; gap: var(--space-s); flex-wrap: wrap; padding-top: var(--space-xs); }
+  .hero_inner :global(.hero_image) { width: 100%; border-radius: var(--radius); }
+  .is-center .hero_content { text-align: center; justify-items: center; display: grid; margin-inline: auto; max-width: var(--width-text); }
+  .is-center .hero_buttons { justify-content: center; }
+
+  @media (min-width: 62rem) {
+    .is-split .hero_inner { grid-template-columns: 1fr 1fr; }
+  }
+</style>

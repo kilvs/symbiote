@@ -1,0 +1,62 @@
+---
+import {stegaClean} from '@sanity/client/stega'
+import {isImageWithAsset, SanityImage} from '@sanity/astro/image'
+
+import RichText from '../../components/RichText.astro'
+import Layout from '../../layouts/Layout.astro'
+import {postQuery} from '../../lib/queries'
+import {imageLoading, imageSizes, imageWidths} from '../../lib/images'
+import {redirectFor} from '../../lib/redirects'
+import {loadQuery} from '../../lib/sanity'
+
+// The blog post template, like a Webflow CMS template page.
+const post = await loadQuery(postQuery, {slug: Astro.params.slug ?? ''}, Astro.locals.draftMode)
+if (!post) return (await redirectFor(Astro.url)) ?? Astro.rewrite('/404')
+
+const date = post.publishedAt && new Date(post.publishedAt).toLocaleDateString('en-AU', {dateStyle: 'long'})
+
+// Article schema built from the post's own fields, so editors don't have to write it.
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: stegaClean(post.title),
+  datePublished: post.publishedAt,
+  description: stegaClean(post.excerpt) ?? undefined,
+  image: post.image?.asset?.url,
+}
+---
+
+<Layout
+  title={post.title ?? ''}
+  seo={{...post.seo, description: post.seo?.description ?? post.excerpt}}
+  customCode={post.customCode}
+  schema={[articleSchema]}
+>
+  <article class="section">
+    <div class="container post stack">
+      <a href="/blog">← All posts</a>
+      {date && <time datetime={post.publishedAt}>{date}</time>}
+      <h1>{post.title}</h1>
+      {isImageWithAsset(post.image) && (
+        <SanityImage
+          class="post_image"
+          src={post.image}
+          alt={post.image.alt ?? ''}
+          width={1200}
+          height={675}
+          widths={imageWidths}
+          sizes={imageSizes.article}
+          {...imageLoading(true)}
+        />
+      )}
+      <RichText value={post.body} />
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .post { max-width: var(--width-text); }
+  .post > a, .post time { display: block; }
+  .post time { color: var(--color-muted); }
+  .post :global(.post_image) { width: 100%; border-radius: var(--radius); margin-block: var(--space-m); }
+</style>

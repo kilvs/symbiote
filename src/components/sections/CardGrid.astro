@@ -1,0 +1,57 @@
+---
+import {stegaClean} from '@sanity/client/stega'
+import {isImageWithAsset, SanityImage} from '@sanity/astro/image'
+
+import {imageLoading, imageSizes, imageWidths} from '../../lib/images'
+import type {SectionOf} from '../../lib/types'
+import Link from '../Link.astro'
+
+type Props = SectionOf<'cardGrid'> & {priority?: boolean}
+
+const {heading, intro, cards, columns, priority} = Astro.props
+const columnCount = Number(stegaClean(columns) ?? 3)
+---
+
+<section class="section">
+  <div class="container stack">
+    {heading && <h2>{heading}</h2>}
+    {intro && <p class="card-grid_intro">{intro}</p>}
+    <ul class="card-grid" style={`--columns: ${columnCount}`}>
+      {cards?.map((card) => (
+        <li class="card panel stack">
+          {isImageWithAsset(card.image) && (
+            <SanityImage
+              class="card_image"
+              src={card.image}
+              alt={card.image.alt ?? ''}
+              width={600}
+              height={400}
+              widths={imageWidths}
+              sizes={imageSizes.card(columnCount)}
+              {...imageLoading(priority)}
+            />
+          )}
+          <h3>{card.title}</h3>
+          {card.text && <p>{card.text}</p>}
+          <Link link={card.link} />
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .card-grid_intro { color: var(--color-muted); max-width: var(--width-narrow); font-size: var(--text-large); }
+  .card-grid { display: grid; gap: var(--space-m); padding: var(--space-m) 0 0; list-style: none; }
+  .card { padding: var(--space-m) var(--space-m) var(--space-l); }
+  .card h3 { font-size: var(--text-large); }
+  .card p { color: var(--color-muted); }
+  .card :global(.card_image) { width: 100%; border-radius: calc(var(--radius) / 2); }
+
+  @media (min-width: 48rem) {
+    .card-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 62rem) {
+    .card-grid { grid-template-columns: repeat(var(--columns), 1fr); }
+  }
+</style>

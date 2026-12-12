@@ -1,0 +1,28 @@
+/* Starter demo only: the symbiote look. Delete this file and its import in Layout.astro when a
+   build starts on a client's design. */
+
+/* Sections: room for the goo tendrils (GooEdge.astro) to hang over their neighbours. */
+.page-section { position: relative; overflow-x: clip; }
+.page-section > :not(.goo-edge) { position: relative; z-index: 1; }
+/* Extra room next to an inverted section, so the tendrils don't reach the text. */
+.page-section:has(+ .is-inverted) { padding-bottom: 5rem; }
+.page-section.is-inverted + .page-section { padding-top: 5rem; }
+
+/* Buttons: on hover a liquid fill rises from the bottom, its rounded top flattening as it takes
+   the button over and swaps its colours (the hover colours in global.css). */
+.button { position: relative; overflow: hidden; isolation: isolate; }
+.button:hover { background: var(--button-bg); }
+.button::before {
+  content: '';
+  position: absolute;
+  inset: 2px; /* leaves the button's own edge showing as a ring */
+  z-index: -1;
+  background: var(--button-hover-bg);
+  border-radius: 40% 60% 0 0 / 100% 100% 0 0;
+  translate: 0 105%;
+  transition: translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), border-radius 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.button:hover::before { translate: 0 0; border-radius: calc(var(--radius) - 2px); }
+@media (prefers-reduced-motion: reduce) {
+  .button::before { transition: none; }
+}

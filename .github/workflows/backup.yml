@@ -1,0 +1,45 @@
+# Nightly backup of the Sanity content (pages, posts, settings), kept for 30 days as a download
+# on this workflow's runs (GitHub > Actions > Content backup). Images stay in Sanity.
+# Needs the repo secret SANITY_BACKUP_TOKEN: a Viewer token from sanity.io/manage > API > Tokens.
+# Without it the job skips quietly.
+name: Content backup
+
+on:
+  schedule:
+    - cron: '0 16 * * *' # 16:00 UTC, about 2 or 3 am in Sydney
+  workflow_dispatch: # also a "Run workflow" button
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SANITY_AUTH_TOKEN: ${{ secrets.SANITY_BACKUP_TOKEN }}
+    steps:
+      - name: Skip when no token is set
+        id: token
+        run: |
+          if [ -z "$SANITY_AUTH_TOKEN" ]; then
+            echo "::notice::No SANITY_BACKUP_TOKEN secret yet, so no backup tonight."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.token.outputs.ready == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.token.outputs.ready == 'true'
+        with:
+          node-version: lts/*
+          cache: npm
+      - if: steps.token.outputs.ready == 'true'
+        run: npm ci
+      - name: Export the dataset
+        if: steps.token.outputs.ready == 'true'
+        run: npx sanity dataset export production "content-$(date -u +%F).tar.gz" --no-assets
+      - uses: actions/upload-artifact@v4
+        if: steps.token.outputs.ready == 'true'
+        with:
+          name: sanity-content-backup
+          path: content-*.tar.gz
+          retention-days: 30

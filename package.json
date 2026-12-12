@@ -1,0 +1,53 @@
+{
+  "name": "symbiote",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "check": "astro check",
+    "typegen": "sanity schema extract --path=sanity/schema.json --force && sanity typegen generate",
+    "schema:deploy": "sanity schema deploy",
+    "fonts": "node scripts/fonts.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "test:a11y": "playwright test",
+    "seed": "sanity dataset import seed/content.ndjson --dataset production --replace"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/vercel": "^12.0.1",
+    "@sanity/astro": "^4.1.2",
+    "@sanity/client": "^8.18.0",
+    "@sanity/icons": "^5.4.1",
+    "@sanity/preview-url-secret": "^4.1.5",
+    "@sanity/ui": "^4.4.16",
+    "@sanity/vision": "~6.28.2",
+    "@sanity/visual-editing": "^6.2.1",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
+    "astro": "^7.5.1",
+    "astro-portabletext": "^1.0.1",
+    "groq": "~6.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-is": "^19.3.1",
+    "sanity": "~6.28.2",
+    "styled-components": "^6.7.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "linkinator": "^8.1.0",
+    "subset-font": "^2.10.0",
+    "typescript": "^5.9.3"
+  }
+}

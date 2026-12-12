@@ -1,0 +1,13 @@
+---
+import {isImageWithAsset, SanityImage} from '@sanity/astro/image'
+
+import {imageLoading, imageSizes, imageWidths} from '../lib/images'
+
+const {node} = Astro.props
+---
+
+{
+  isImageWithAsset(node) && (
+    <SanityImage src={node} alt={node.alt ?? ''} width={1200} widths={imageWidths} sizes={imageSizes.article} {...imageLoading()} />
+  )
+}

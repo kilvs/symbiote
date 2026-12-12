@@ -1,0 +1,24 @@
+---
+import {stegaClean} from '@sanity/client/stega'
+import type {HTMLAttributes} from 'astro/types'
+
+import {opensInNewTab} from '../lib/links'
+
+// Renders a Sanity link object. The href is built in the GROQ query (src/lib/queries.ts).
+interface Props extends HTMLAttributes<'a'> {
+  link: {label: string | null; href: string | null; newTab: boolean | null} | null
+}
+
+const {link, ...attrs} = Astro.props
+// In draft mode text carries invisible editing markers; strip them from the URL itself.
+const href = stegaClean(link?.href)
+const newTab = opensInNewTab(href, link?.newTab, Astro.url.host)
+---
+
+{
+  link?.label && href && (
+    <a href={href} target={newTab ? '_blank' : undefined} rel={newTab ? 'noopener' : undefined} {...attrs}>
+      {link.label}
+    </a>
+  )
+}

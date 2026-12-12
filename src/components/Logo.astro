@@ -1,0 +1,17 @@
+---
+import type {SettingsQueryResult} from '../sanity.types'
+
+interface Props {
+  settings: SettingsQueryResult
+}
+
+// The logo from Site settings, or the site name as text when there is none.
+const {settings} = Astro.props
+const name = settings?.siteName ?? 'Website'
+---
+
+{settings?.logo ? <img class="logo" src={settings.logo} alt={name} /> : name}
+
+<style>
+  .logo { display: block; height: 2rem; width: auto; }
+</style>

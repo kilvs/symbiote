@@ -1,0 +1,33 @@
+---
+import {isImageWithAsset, SanityImage} from '@sanity/astro/image'
+
+import {imageLoading, imageSizes, imageWidths} from '../lib/images'
+import type {PostsQueryResult} from '../sanity.types'
+
+interface Props {
+  post: PostsQueryResult[number]
+  /** Heading level for the title: 2 on a page whose h1 is the list itself (the blog page), 3 under a section heading. */
+  headingLevel?: 2 | 3
+}
+
+const {post, headingLevel = 3} = Astro.props
+const Heading = `h${headingLevel}` as const
+const date = post.publishedAt && new Date(post.publishedAt).toLocaleDateString('en-AU', {dateStyle: 'long'})
+---
+
+<a class="post-card panel stack" href={post.href}>
+  {/* The title names the link, so the image stays silent here; its alt text is used on the post page. */}
+  {isImageWithAsset(post.image) && (
+    <SanityImage src={post.image} alt="" width={600} height={400} widths={imageWidths} sizes={imageSizes.card(3)} {...imageLoading()} />
+  )}
+  {date && <time datetime={post.publishedAt}>{date}</time>}
+  <Heading>{post.title}</Heading>
+  {post.excerpt && <p>{post.excerpt}</p>}
+</a>
+
+<style>
+  .post-card { display: block; height: 100%; padding: var(--space-s) var(--space-s) var(--space-m); text-decoration: none; }
+  .post-card :global(img) { width: 100%; border-radius: calc(var(--radius) * 0.75); }
+  .post-card time { color: var(--color-muted); font-size: var(--text-small); }
+  .post-card:hover :is(h2, h3) { text-decoration: underline; }
+</style>

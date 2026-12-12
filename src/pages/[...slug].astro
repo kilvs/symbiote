@@ -1,0 +1,18 @@
+---
+import PageBuilder from '../components/PageBuilder.astro'
+import Layout from '../layouts/Layout.astro'
+import {pageQuery} from '../lib/queries'
+import {redirectFor} from '../lib/redirects'
+import {loadQuery} from '../lib/sanity'
+
+// Every page made in the Studio. The page with the slug "home" is the homepage.
+const slug = Astro.params.slug ?? 'home'
+if (slug === 'home' && Astro.params.slug) return Astro.redirect('/', 301)
+
+const page = await loadQuery(pageQuery, {slug}, Astro.locals.draftMode)
+if (!page) return (await redirectFor(Astro.url)) ?? Astro.rewrite('/404')
+---
+
+<Layout title={page.title ?? ''} seo={page.seo} customCode={page.customCode}>
+  <PageBuilder documentId={page._id} documentType={page._type} sections={page.sections} />
+</Layout>

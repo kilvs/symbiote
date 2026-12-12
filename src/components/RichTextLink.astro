@@ -1,0 +1,14 @@
+---
+import {stegaClean} from '@sanity/client/stega'
+import type {MarkProps} from 'astro-portabletext/types'
+
+import {opensInNewTab} from '../lib/links'
+
+type Props = MarkProps<{href?: string; newTab?: boolean}>
+
+const {markDef} = Astro.props.node
+const href = stegaClean(markDef.href)
+const newTab = opensInNewTab(href, markDef.newTab, Astro.url.host)
+---
+
+<a href={href} target={newTab ? '_blank' : undefined} rel={newTab ? 'noopener' : undefined}><slot /></a>

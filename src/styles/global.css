@@ -1,0 +1,134 @@
+/* Design tokens: the one place to set a client's brand, like Webflow's Variables panel. */
+:root {
+  /* The starter's neutral dark theme: black, white and greys. Each brand replaces these. */
+  --color-text: #fafafa;
+  --color-muted: #a3a3a3;
+  --color-background: #0a0a0a;
+  --color-accent: #fafafa;
+  --color-on-accent: #0a0a0a;
+  --color-border: #2e2e2e;
+
+  --font-body: system-ui, sans-serif;
+  --font-heading: var(--font-body);
+
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-large: 1.25rem;
+  --text-h3: 1.5rem;
+  --text-h2: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+  --text-h1: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+
+  --space-xs: 0.5rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 3rem;
+  --space-xl: clamp(4rem, 3rem + 4vw, 7rem);
+
+  --container: 75rem;
+  /* Line lengths that stay easy to read. */
+  --width-narrow: 40rem; /* short intros and calls to action */
+  --width-text: 46rem; /* articles, FAQs, centred heroes */
+  --radius: 0.5rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+img { display: block; max-width: 100%; height: auto; }
+
+html { color-scheme: dark; }
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.1; text-wrap: balance; }
+h1 { font-size: var(--text-h1); letter-spacing: -0.035em; }
+h2 { font-size: var(--text-h2); letter-spacing: -0.025em; }
+h3 { letter-spacing: -0.01em; }
+p { text-wrap: pretty; }
+h3 { font-size: var(--text-h3); }
+a { color: inherit; text-underline-offset: 0.2em; }
+
+/* Selection and keyboard focus use the palette, not browser defaults. */
+::selection { background: var(--color-text); color: var(--color-background); }
+:focus-visible { outline: 2px solid var(--color-text); outline-offset: 3px; border-radius: 2px; }
+
+/* Layout helpers, Client-First style. */
+.container { width: min(100% - 2 * var(--space-m), var(--container)); margin-inline: auto; }
+.section { padding-block: var(--space-xl); }
+.stack > * + * { margin-top: var(--space-s); }
+
+/* Buttons read their colours from four variables, so a variant (or a section) changes only those. */
+.button {
+  --button-bg: var(--color-accent);
+  --button-text: var(--color-on-accent);
+  --button-hover-bg: var(--color-background);
+  --button-hover-text: var(--color-text);
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius);
+  background: var(--button-bg);
+  color: var(--button-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease, background-color 0.3s ease, color 0.3s ease;
+}
+.button:hover {
+  transform: translateY(-1px);
+  background: var(--button-hover-bg);
+  color: var(--button-hover-text);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+.button.is-secondary {
+  --button-bg: transparent;
+  --button-text: var(--color-accent);
+  --button-hover-bg: var(--color-accent);
+  --button-hover-text: var(--color-on-accent);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Inverted: the page colours swapped (the Background option on each section, the dark CTA).
+   Everything inside reads the same tokens, so buttons, cards and text follow on their own. */
+.is-inverted {
+  --color-text: #0a0a0a;
+  --color-muted: #525252;
+  --color-background: #fafafa;
+  --color-accent: #0a0a0a;
+  --color-on-accent: #fafafa;
+  --color-border: #d4d4d4;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+/* A card: the page colour with a fine edge. No grey fill: grey is for text only. */
+.panel { border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--color-border); }
+
+/* Motion (docs/motion.md). Only transform and opacity, and nothing for "reduce motion". */
+@media (prefers-reduced-motion: no-preference) {
+  /* Page to page: a short cross-fade, with the header staying put. No JavaScript. */
+  /* Links to a section's Anchor ID glide there instead of jumping. */
+  html { scroll-behavior: smooth; }
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.25s; }
+  .header { view-transition-name: site-header; }
+
+  /* Scroll reveal: headings and text rise in, lists follow one item at a time, images settle. */
+  [data-reveal] :is(h2, p, .button, li, img) {
+    transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  [data-reveal].is-pending :is(h2, p, .button) { opacity: 0; transform: translateY(20px); }
+  [data-reveal].is-pending li { opacity: 0; transform: translateY(24px); }
+  [data-reveal].is-pending img { opacity: 0; transform: scale(0.97); }
+  [data-reveal] li:nth-child(2) { transition-delay: 80ms; }
+  [data-reveal] li:nth-child(3) { transition-delay: 160ms; }
+  [data-reveal] li:nth-child(4) { transition-delay: 240ms; }
+  [data-reveal] li:nth-child(5) { transition-delay: 320ms; }
+  [data-reveal] li:nth-child(n + 6) { transition-delay: 400ms; }
+}
