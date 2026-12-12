@@ -34,14 +34,8 @@ const {settings} = Astro.props
   .header_inner { display: flex; align-items: center; gap: var(--space-m); min-height: 4.5rem; }
   .header_logo { font-weight: 700; font-size: var(--text-large); text-decoration: none; margin-right: auto; }
   .header_links { display: flex; gap: var(--space-m); list-style: none; padding: 0; margin: 0; }
-  /* Hover: an underline stretches out from the centre. */
-  .header_links :global(a) {
-    padding-block: 0.25rem;
-    text-decoration: none;
-    background: linear-gradient(currentColor, currentColor) 50% 100% / 0 1px no-repeat;
-    transition: background-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
-  }
-  .header_links :global(a:hover) { background-size: 100% 1px; }
+  /* Hover comes from the link tokens in global.css. */
+  .header_links :global(a) { padding-block: 0.25rem; text-decoration: none; }
   .header_menu { display: none; }
 
   /* Phones: a menu button shows and hides the links and the header button */
