@@ -27,7 +27,9 @@ Vercel deployment (pull request previews and production), against that deploymen
 on the pull request. It uses GitHub Actions minutes (about 3 a run), not AI tokens. Vercel starts
 it with a `repository_dispatch` event (`vercel.deployment.success`); you can also run it by hand
 from the Actions tab with any URL. Needs:
-- The Vercel project connected to the GitHub repo.
+- The Vercel project connected to the GitHub repo, with **repository_dispatch Events** switched
+  on (Vercel > project > Settings > Git). It is off by default, and without it Vercel never starts
+  the checks.
 - The repo secret `VERCEL_AUTOMATION_BYPASS_SECRET`: Vercel's own deployment URLs sit behind
   Vercel login by default, so the checks need it to get in. Make it in Vercel > Settings >
   Deployment Protection > Protection Bypass for Automation, then add it in GitHub > repo >
