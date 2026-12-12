@@ -36,6 +36,7 @@ and commit messages never name clients or accounts.
 
 | Date | Who | Decision |
 |---|---|---|
+| 13th Dec 2026 | Eugene | Link hover lives in the tokens: `--link-color` and `--link-hover-color` in `global.css` (set per section, so Inverted sections get their own pair). Every text link shifts colour on hover, with no underline effects: the menu's stretching underline, the body-link thickening and the blog card title underline are gone. Links in body text keep a still underline so they don't rely on colour alone. |
 | 13th Dec 2026 | Eugene | Blog cards go two across on tablets and three on desktops (from 62rem), like the card grid, so tablet images aren't squeezed. |
 | 13th Dec 2026 | Eugene | New public repo: GitHub Support won't remove non-sensitive history, so the first repo became private `symbiote-archive`, then was deleted (old history kept privately by the owner) and a new public `kilvs/symbiote` got the clean commits, template, MIT, Dependabot alerts and security fixes, and branch protection. Vercel project re-linked to it. |
 | 13th Dec 2026 | Eugene | Security alerts fixed: all 30 were in packages pulled in by the Vercel adapter, Sanity's CLI, svgo and linkinator; `overrides` in `package.json` force the fixed versions (tar 8, minimatch 11, glob 14, css-what 8, smol-toml, js-yaml, path-to-regexp). `npm audit` 0. Checked: typegen, check, build, Sanity CLI schema extract, Studio Visual tab, a11y test, link check. Removal steps in `AGENTS.md`. |

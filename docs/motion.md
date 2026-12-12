@@ -40,8 +40,9 @@ Performance score by 10 points or more. Search ranking uses the same measure.
 - **Page transitions:** a 0.25s cross-fade between pages with CSS view transitions, the header
   staying put. No JavaScript; browsers without support just change page.
 - **FAQ:** answers slide open and closed; the plus turns into a minus.
-- **Hovers:** buttons swap colours; menu links get an underline that stretches from the centre;
-  links in body text thicken their underline.
+- **Hovers:** buttons swap colours; every text link shifts colour, set by `--link-color` and
+  `--link-hover-color` in `global.css` (no underline effects). Links in body text keep a still
+  underline so they don't rely on colour alone.
 - **Demo only** (removed when a build starts): the hero helix (`SymbioteGraphic.astro`), goo
   tendrils that lash out from Inverted sections (`GooEdge.astro`) and the rising liquid fill on
   buttons (`src/styles/demo.css`). All CSS, no JavaScript.
