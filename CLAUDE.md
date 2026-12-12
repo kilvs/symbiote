@@ -25,18 +25,18 @@ and commit messages never name clients or accounts.
   Visual tab and click-to-edit checked on the live site. Quality checks pass when run by hand
   (Actions tab); the automatic run needs the Vercel GitHub App's updated permissions and the
   bypass secret; Eugene skips those on the template and sets them on real projects.
-- 13th Dec 2026: history restarted as one clean commit (MIT license). Still private: old commits
-  remain reachable through six closed Dependabot pull requests and one leftover branch, so going
-  public and protecting `main` wait on the owner's choice (new repo, or GitHub Support removes them).
-  Once `main` is protected: push work to `staging`, open a pull request into `main`, merge on the
-  person's word.
+- Public on GitHub since 13th Dec 2026 (MIT), a template, history restarted as one clean commit.
+  `main` is protected (pull request only, admins included); `main` and `staging` block force
+  pushes and deletion. Push work to `staging`, open a pull request into `main`, merge on the
+  person's word. Old commits stay reachable through closed Dependabot pull requests #1 to #6
+  until GitHub Support removes them.
 - Next: a client demo (Monday 14th Dec) from the PC with `docs/SETUP.md`, then the first client build.
 
 ## Decision log (newest first)
 
 | Date | Who | Decision |
 |---|---|---|
-| 13th Dec 2026 | Eugene | Repo to go public with a fresh start ("make symbiote a public repo and add license"): client and account names scrubbed from the files, history replaced by one clean commit under the GitHub no-reply email, MIT license (Kilvs). Planned once public ("Protect my branch for being pushed"): `main` takes changes by pull request only, admins included; no force pushes or deletion on `main` or `staging`. On hold: old commits still reachable through closed Dependabot pull requests. Work goes to `staging` (or a branch), then a pull request into `main`, merged on the person's word. |
+| 13th Dec 2026 | Eugene | Repo public with a fresh start ("make symbiote a public repo and add license"): client and account names scrubbed from the files, history replaced by one clean commit under the GitHub no-reply email, MIT license (Kilvs). `main` protected ("Protect my branch for being pushed"): pull request only, admins included; no force pushes or deletion on `main` or `staging`. Old commits remained reachable through closed Dependabot pull requests #1 to #6; Eugene went public anyway and asked to contact GitHub Support to remove them ("go public but reach out to github support"). Work goes to `staging` (or a branch), then a pull request into `main`, merged on the person's word. |
 | 13th Dec 2026 | Eugene | Section anchor IDs ("Do the seciton anchor id"): an optional Anchor ID on every section (`sanity/schemaTypes/sections/anchor.ts`), a "Section on that page" field on Page links, unique per page; smooth scroll. Demo: "See how it works" jumps to `#features`. Repo made a GitHub template ("Yes please a github template"). Dependabot weekly, grouped, majors alone, plus security fixes, with review rules in `AGENTS.md` ("keep it up to date ... so it doesnt deprecate"). Client access note: Editor on Growth, Free has only Administrator and Viewer. `npm run preview` removed ("Go remove"). Blog thumbnails redrawn as black and white goo ("fix blog thumbnails"); card images are silent inside the link, alt text used on the post page. Forms wait for a talk with the client first. |
 | 13th Dec 2026 | Eugene | Home draft published ("Publish it please"). The checks and backup secrets are per project, so the template skips them ("I can skip that unless im only working on a working project"). Claude: the quality workflow now skips with a notice when `VERCEL_AUTOMATION_BYPASS_SECRET` is missing, like the backup; README says what is once per account and what is per project. |
 | 13th Dec 2026 | Eugene | Baseline documented ("This is a good baseline"): live PageSpeed 100 across, mobile and desktop, in `docs/performance.md` with the warnings that are fine (network tree = the prefetch script; dev-server warnings). README deploy steps rewritten. Claude: the quality workflow never ran because Vercel no longer sends `deployment_status`; it now listens for `repository_dispatch` `vercel.deployment.success` and can be run by hand. |
