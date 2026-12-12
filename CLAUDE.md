@@ -25,17 +25,18 @@ and commit messages never name clients or accounts.
   Visual tab and click-to-edit checked on the live site. Quality checks pass when run by hand
   (Actions tab); the automatic run needs the Vercel GitHub App's updated permissions and the
   bypass secret; Eugene skips those on the template and sets them on real projects.
-- Public on GitHub since 13th Dec 2026 (MIT), a template, history restarted as one clean commit.
-  `main` is protected (pull request only, admins included); `main` and `staging` block force
-  pushes and deletion. Push work to `staging`, open a pull request into `main`, merge on the
-  person's word. Old commits stay reachable through closed Dependabot pull requests #1 to #6
-  until GitHub Support removes them.
+- Public on GitHub since 13th Dec 2026 (MIT), a template: a new repo started from the clean
+  commit; the first repo (renamed `symbiote-archive`) was deleted the same day. Vercel re-linked
+  to the new repo, repository_dispatch Events switched on so the checks start after each deploy. `main` is protected (pull request only, admins included); `main` and
+  `staging` block force pushes and deletion. Push work to `staging`, open a pull request into
+  `main`, merge on the person's word.
 - Next: a client demo (Monday 14th Dec) from the PC with `docs/SETUP.md`, then the first client build.
 
 ## Decision log (newest first)
 
 | Date | Who | Decision |
 |---|---|---|
+| 13th Dec 2026 | Eugene | New public repo ("Do the new repo but the archive one will be deleted once we created the new repo"): GitHub Support won't remove non-sensitive history, so the first repo became private `symbiote-archive`, then was deleted ("yes remove that no problem"; old history kept privately by the owner) and a new public `kilvs/symbiote` got the clean commits, template, MIT, Dependabot alerts and security fixes, and branch protection. Vercel project re-linked to it. |
 | 13th Dec 2026 | Eugene | Security alerts fixed ("CHECK AND FIX THE SECURITY ALERTS"): all 30 were in packages pulled in by the Vercel adapter, Sanity's CLI, svgo and linkinator; `overrides` in `package.json` force the fixed versions (tar 8, minimatch 11, glob 14, css-what 8, smol-toml, js-yaml, path-to-regexp). `npm audit` 0. Checked: typegen, check, build, Sanity CLI schema extract, Studio Visual tab, a11y test, link check. Removal steps in `AGENTS.md`. |
 | 13th Dec 2026 | Eugene | Repo public with a fresh start ("make symbiote a public repo and add license"): client and account names scrubbed from the files, history replaced by one clean commit under the GitHub no-reply email, MIT license (Kilvs). `main` protected ("Protect my branch for being pushed"): pull request only, admins included; no force pushes or deletion on `main` or `staging`. Old commits remained reachable through closed Dependabot pull requests #1 to #6; Eugene went public anyway and asked to contact GitHub Support to remove them ("go public but reach out to github support"). Work goes to `staging` (or a branch), then a pull request into `main`, merged on the person's word. |
 | 13th Dec 2026 | Eugene | Section anchor IDs ("Do the seciton anchor id"): an optional Anchor ID on every section (`sanity/schemaTypes/sections/anchor.ts`), a "Section on that page" field on Page links, unique per page; smooth scroll. Demo: "See how it works" jumps to `#features`. Repo made a GitHub template ("Yes please a github template"). Dependabot weekly, grouped, majors alone, plus security fixes, with review rules in `AGENTS.md` ("keep it up to date ... so it doesnt deprecate"). Client access note: Editor on Growth, Free has only Administrator and Viewer. `npm run preview` removed ("Go remove"). Blog thumbnails redrawn as black and white goo ("fix blog thumbnails"); card images are silent inside the link, alt text used on the post page. Forms wait for a talk with the client first. |
