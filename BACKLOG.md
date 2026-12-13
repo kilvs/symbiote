@@ -4,8 +4,7 @@ Newest first. Move items to the decision log in `CLAUDE.md` when done.
 
 ## Open
 
-- [ ] Merge pull request #12 (block crawlers until launch) on Eugene's word.
-- [ ] Launch checklist, every build: set `PUBLIC_INDEXABLE=true` in Vercel production and redeploy, or the site stays blocked from search engines.
+- [ ] Open question for Eugene: should the template block crawlers by default for new builds? Pull request #12 holds the unmerged option (set `PUBLIC_INDEXABLE=true` at launch). The template site itself stays indexable.
 
 Next up (before the first client build):
 - [ ] Forms: Eugene talks it through with a client first (Formspree, Resend or a Vercel function), plus a Form section.
