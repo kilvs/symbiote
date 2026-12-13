@@ -4,6 +4,9 @@ Newest first. Move items to the decision log in `CLAUDE.md` when done.
 
 ## Open
 
+- [ ] Merge pull request #12 (block crawlers until launch) on Eugene's word.
+- [ ] Launch checklist, every build: set `PUBLIC_INDEXABLE=true` in Vercel production and redeploy, or the site stays blocked from search engines.
+
 Next up (before the first client build):
 - [ ] Forms: Eugene talks it through with a client first (Formspree, Resend or a Vercel function), plus a Form section.
 
