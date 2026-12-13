@@ -8,7 +8,7 @@ and commit messages never name clients or accounts.
 
 ## RESUME HERE
 
-- 13th Dec 2026: the template site stays indexable on purpose. A crawler block sits unmerged on branch `block-crawlers-until-launch` (pull request #12). Open question for Eugene: should new builds block crawlers by default?
+- 13th Dec 2026: new builds block crawlers by default (pull request #12, merged): `robots.txt` returns `Disallow: /` until `PUBLIC_INDEXABLE=true` is set on the Vercel production environment, then a redeploy. The template's own site has the flag set, so it stays indexable (checked live: `Allow: /`, `Disallow: /admin`).
 - 13th Dec 2026: Sanity project "Astro Sanity Starter" (`ng5mkpei`). Demo content seeded (named Symbiote since 13th Dec), schema deployed, preview token "Preview,
   Eugene Mac" in `.env`. Visual tab tested in Chrome: preview, click-to-edit, live typing, section
   menu, Move and the thumbnail Add menu all work. Drag by mouse not confirmed yet.
@@ -28,15 +28,17 @@ and commit messages never name clients or accounts.
   template skips it, real projects set it.
 - Public on GitHub since 13th Dec 2026 (MIT), a template: a new repo started from the clean
   commit; the first repo (renamed `symbiote-archive`) was deleted the same day. Vercel re-linked
-  to the new repo, repository_dispatch Events switched on so the checks start after each deploy. `main` is protected (pull request only, admins included); `main` and
-  `staging` block force pushes and deletion. Push work to `staging`, open a pull request into
-  `main`, merge on the person's word.
+  to the new repo, repository_dispatch Events switched on so the checks start after each deploy. `main` is protected: others reach it by pull request, the owner (repo admin) pushes to
+  `staging` and `main` directly, no pull request (since 13th Dec 2026). `main` and `staging`
+  block force pushes and deletion.
 - Next: a client demo (Monday 14th Dec) from the PC with `docs/SETUP.md`, then the first client build.
 
 ## Decision log (newest first)
 
 | Date | Who | Decision |
 |---|---|---|
+| 13th Dec 2026 | Eugene | The owner's own changes skip pull requests: commit, then push `staging` and `main` directly. GitHub's branch rule for `main` no longer applies to admins; everyone else still needs a pull request, and Dependabot's updates still arrive as pull requests. |
+| 13th Dec 2026 | Eugene | Crawler block merged as the default for new builds (pull request #12). The template's own site sets `PUBLIC_INDEXABLE=true` on Vercel production and was redeployed, so it stays indexable. |
 | 13th Dec 2026 | Eugene | The template's own site stays indexable on purpose, because it is a template. A crawler block (`robots.txt` returning `Disallow: /` unless `PUBLIC_INDEXABLE=true` is set on the Vercel production environment, previews always blocked) was written on branch `block-crawlers-until-launch`, pull request #12, and is not merged. Open question for Eugene: should the template default block crawlers for new builds? |
 | 13th Dec 2026 | Eugene | Two helper commands. `npm run setup` turns a fresh copy into its own Sanity project: creates the project and its public `production` dataset, writes the ID into `sanity/env.ts`, allows localhost, saves a Viewer preview token in `.env` without printing it, deploys the schema, and seeds only with `--seed`. It refuses to run once `sanity/env.ts` points at another project, unless `--force`. `npm run new:section "<name>"` writes a section's schema, component, registration and thumbnail, then runs typegen. Both were used on the first project made from the template before coming back here. |
 | 13th Dec 2026 | Eugene | Link hover lives in the tokens: `--link-color` and `--link-hover-color` in `global.css` (set per section, so Inverted sections get their own pair). Every text link shifts colour on hover, with no underline effects: the menu's stretching underline, the body-link thickening and the blog card title underline are gone. Links in body text keep a still underline so they don't rely on colour alone. |

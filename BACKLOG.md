@@ -4,8 +4,6 @@ Newest first. Move items to the decision log in `CLAUDE.md` when done.
 
 ## Open
 
-- [ ] Open question for Eugene: should the template block crawlers by default for new builds? Pull request #12 holds the unmerged option (set `PUBLIC_INDEXABLE=true` at launch). The template site itself stays indexable.
-
 Next up (before the first client build):
 - [ ] Forms: Eugene talks it through with a client first (Formspree, Resend or a Vercel function), plus a Form section.
 
@@ -30,6 +28,8 @@ Later or maybe:
 - [ ] `@sanity/code-input` for highlighted code fields, if plain text boxes feel rough.
 
 ## Done
+
+- [x] 13th Dec 2026: crawlers blocked by default for new builds (pull request #12); the template's own site sets `PUBLIC_INDEXABLE=true` and stays indexable. The owner pushes directly; pull requests are for others.
 
 - [x] 13th Dec 2026: `npm run setup` (new project in one command) and `npm run new:section` (section scaffolder), tried on the first project made from the template.
 
