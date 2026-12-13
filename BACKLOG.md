@@ -6,8 +6,6 @@ Newest first. Move items to the decision log in `CLAUDE.md` when done.
 
 Next up (before the first client build):
 - [ ] Forms: Eugene talks it through with a client first (Formspree, Resend or a Vercel function), plus a Form section.
-- [ ] `npm run setup`: one command for a new project (Sanity project, dataset, token, `.env`, schema, seed).
-- [ ] `npm run new:section <name>`: scaffold a section (schema, component, registration, typegen).
 
 Per project, not on the template:
 - [ ] Repo secrets `VERCEL_AUTOMATION_BYPASS_SECRET` and `SANITY_BACKUP_TOKEN`; accept the Vercel GitHub app's updated permissions once per account.
@@ -30,6 +28,8 @@ Later or maybe:
 - [ ] `@sanity/code-input` for highlighted code fields, if plain text boxes feel rough.
 
 ## Done
+
+- [x] 13th Dec 2026: `npm run setup` (new project in one command) and `npm run new:section` (section scaffolder), tried on the first project made from the template.
 
 - [x] 13th Dec 2026: section anchor IDs; GitHub template; Dependabot and security fixes; client access note; `npm run preview` removed; goo blog thumbnails.
 - [x] 13th Dec 2026: PageSpeed on the live Vercel URL: 100 across, mobile and desktop. Backlog tidied (duplicates and done items moved).
