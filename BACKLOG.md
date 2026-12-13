@@ -4,6 +4,8 @@ Newest first. Move items to the decision log in `CLAUDE.md` when done.
 
 ## Open
 
+- [ ] Open question for Eugene: should the template block crawlers by default for new builds? Pull request #12 holds the unmerged option (set `PUBLIC_INDEXABLE=true` at launch). The template site itself stays indexable.
+
 Next up (before the first client build):
 - [ ] Forms: Eugene talks it through with a client first (Formspree, Resend or a Vercel function), plus a Form section.
 

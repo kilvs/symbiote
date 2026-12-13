@@ -8,6 +8,7 @@ and commit messages never name clients or accounts.
 
 ## RESUME HERE
 
+- 13th Dec 2026: the template site stays indexable on purpose. A crawler block sits unmerged on branch `block-crawlers-until-launch` (pull request #12). Open question for Eugene: should new builds block crawlers by default?
 - 13th Dec 2026: Sanity project "Astro Sanity Starter" (`ng5mkpei`). Demo content seeded (named Symbiote since 13th Dec), schema deployed, preview token "Preview,
   Eugene Mac" in `.env`. Visual tab tested in Chrome: preview, click-to-edit, live typing, section
   menu, Move and the thumbnail Add menu all work. Drag by mouse not confirmed yet.
@@ -36,6 +37,7 @@ and commit messages never name clients or accounts.
 
 | Date | Who | Decision |
 |---|---|---|
+| 13th Dec 2026 | Eugene | The template's own site stays indexable on purpose, because it is a template. A crawler block (`robots.txt` returning `Disallow: /` unless `PUBLIC_INDEXABLE=true` is set on the Vercel production environment, previews always blocked) was written on branch `block-crawlers-until-launch`, pull request #12, and is not merged. Open question for Eugene: should the template default block crawlers for new builds? |
 | 13th Dec 2026 | Eugene | Two helper commands. `npm run setup` turns a fresh copy into its own Sanity project: creates the project and its public `production` dataset, writes the ID into `sanity/env.ts`, allows localhost, saves a Viewer preview token in `.env` without printing it, deploys the schema, and seeds only with `--seed`. It refuses to run once `sanity/env.ts` points at another project, unless `--force`. `npm run new:section "<name>"` writes a section's schema, component, registration and thumbnail, then runs typegen. Both were used on the first project made from the template before coming back here. |
 | 13th Dec 2026 | Eugene | Link hover lives in the tokens: `--link-color` and `--link-hover-color` in `global.css` (set per section, so Inverted sections get their own pair). Every text link shifts colour on hover, with no underline effects: the menu's stretching underline, the body-link thickening and the blog card title underline are gone. Links in body text keep a still underline so they don't rely on colour alone. |
 | 13th Dec 2026 | Eugene | Blog cards go two across on tablets and three on desktops (from 62rem), like the card grid, so tablet images aren't squeezed. |
