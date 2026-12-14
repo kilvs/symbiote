@@ -28,7 +28,7 @@ the results.
 | **SEO** | Titles, descriptions, schema markup, redirects, headings, internal links, audits | Light for fields, Strong for audits and migrations | Changes URLs without redirects |
 | **Speed and accessibility** | Lighthouse on a production build, images, fonts, contrast, motion rules | Strong | Tests on `npm run dev` |
 | **QA** | Checks the page in a browser at 1440, 768 and 390, runs `test:a11y` and `check:links`, reports pass or fail | Light | Fixes anything (it reports; the right role fixes) |
-| **Reviewer** | A fresh read of the change before the pull request | Top | Reviews its own work |
+| **Reviewer** | A fresh read of the change before it is merged, by `docs/code-review.md`: could a developer new to the repo understand, change and run it. Reports Must fix / Should fix / Nit and a verdict (Claude Code: the `code-reviewer` agent) | Top | Reviews its own work, or edits the code |
 | **Records keeper** | Decision log, `BACKLOG.md`, the editor guide at handover | Light | Leaves a stale line |
 
 ## How requests flow
