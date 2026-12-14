@@ -16,7 +16,8 @@ Work is split by role (lead, content editor, designer, front-end builder, Astro 
 engineer, SEO, speed and accessibility, QA, reviewer, records keeper), each given to the lightest
 agent that does it well. A person decides at a few gates: the plan, merging and deploying,
 publishing, secrets, live switches and sign-off. When the developer asks, the agent carries out
-that action. See `docs/agent-team.md`.
+that action. See `docs/agent-team.md`. Before a merge, the reviewer reads the change by
+`docs/code-review.md` (Claude Code: the `code-reviewer` agent in `.claude/agents/`).
 
 ## Code rules
 
