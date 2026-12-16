@@ -10,6 +10,8 @@ type Props = SectionOf<'cardGrid'> & {priority?: boolean}
 
 const {heading, intro, cards, columns, priority} = Astro.props
 const columnCount = Number(stegaClean(columns) ?? 3)
+// Without a section heading, the card titles are the next level down from the page's h1.
+const CardHeading = heading ? 'h3' : 'h2'
 ---
 
 <section class="section">
@@ -31,7 +33,7 @@ const columnCount = Number(stegaClean(columns) ?? 3)
               {...imageLoading(priority)}
             />
           )}
-          <h3>{card.title}</h3>
+          <CardHeading class="card_title">{card.title}</CardHeading>
           {card.text && <p>{card.text}</p>}
           <Link link={card.link} />
         </li>
@@ -44,7 +46,7 @@ const columnCount = Number(stegaClean(columns) ?? 3)
   .card-grid_intro { color: var(--color-muted); max-width: var(--width-narrow); font-size: var(--text-large); }
   .card-grid { display: grid; gap: var(--space-m); padding: var(--space-m) 0 0; list-style: none; }
   .card { padding: var(--space-m) var(--space-m) var(--space-l); }
-  .card h3 { font-size: var(--text-large); }
+  .card_title { font-size: var(--text-large); letter-spacing: -0.01em; }
   .card p { color: var(--color-muted); }
   .card :global(.card_image) { width: 100%; border-radius: calc(var(--radius) / 2); }
 

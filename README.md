@@ -122,6 +122,12 @@ cookie never reaches other visitors, and those pages are never cached.
    `npx sanity cors add https://your-site.vercel.app --credentials` (again for a custom domain).
 4. For the checks on each deployment, add the GitHub secret `VERCEL_AUTOMATION_BYPASS_SECRET`
    ([`docs/quality.md`](docs/quality.md)).
+5. **At launch**, open the site to search engines: add `PUBLIC_INDEXABLE=true` to the Vercel
+   **Production** environment, then redeploy. Until then `robots.txt` returns `Disallow: /`, so
+   Google can't index it (previews and staging always stay blocked). Check
+   `https://your-domain/robots.txt` shows `Allow: /` afterwards.
+6. Fill in **Site settings > SEO > Meta description**. Pages without their own description use
+   it; without it they have none, and PageSpeed's SEO check drops.
 
 **Once per account vs per project.** The Vercel GitHub app's permissions are accepted once per
 GitHub account. The read token, CORS origin, Vercel's **repository_dispatch Events** switch (Settings > Git, so
@@ -179,7 +185,8 @@ sites. If a site feels slow, check it and turn caching on with [`docs/caching.md
 In the Studio's **Visual** tab, click the share icon next to the address bar and switch on
 **Share this preview**. Copy the link (or scan the QR code on a phone). Anyone with it sees the
 site with drafts for 8 hours, without logging in. Switch it off again when the review is done:
-the old link stops working straight away.
+the link stops working straight away. Someone who already opened it keeps seeing drafts until
+their 8 hours run out; to cut everyone off at once, make a new read token and swap it in.
 
 ## License
 

@@ -9,16 +9,19 @@ every day.
 |---|---|---|
 | Node.js 22.12 or later (LTS) | nodejs.org > Download | `node -v` |
 | Git | git-scm.com (Windows); Macs have it | `git -v` |
-| GitHub CLI (optional, easier login) | cli.github.com | `gh auth login`, pick the kilvs account |
+| GitHub CLI (optional, easier login) | cli.github.com | `gh auth login`, pick the account that owns the site's repo |
 | A code editor | VS Code or Cursor | |
 
 On Windows use **PowerShell** or the VS Code terminal for the commands below.
 
 ## 2. Get the code (once per computer)
 
+For a new site, click **Use this template** on the Symbiote GitHub page first, so the site gets
+its own repo. Then clone that repo (your account and repo name in place of the placeholders):
+
 ```bash
-git clone https://github.com/kilvs/symbiote.git
-cd symbiote
+git clone https://github.com/your-account/your-site.git
+cd your-site
 npm install
 ```
 
@@ -45,10 +48,10 @@ SANITY_API_READ_TOKEN="paste-the-token-here"
 
 **Where the token comes from:**
 
-1. Go to **sanity.io/manage** and log in with the kilvs account.
+1. Go to **sanity.io/manage** and log in with the account that owns the Sanity project.
 2. Open the project (the Symbiote demo, or the client's project).
 3. Click **API** at the top, then **Tokens**, then **Add API token**.
-4. Name it after the computer (for example "Preview, Eugene PC"), set permissions to
+4. Name it after the computer (for example "Preview, office PC"), set permissions to
    **Viewer**, and save.
 5. Copy the token straight away. **Sanity shows it once only.** Paste it into `.env`, inside
    the quotes, and save the file.
@@ -67,7 +70,7 @@ keeps it out of Git.
 npx sanity login
 ```
 
-Your browser opens. Pick the same login as sanity.io/manage (kilvs). This is only for the
+Your browser opens. Pick the same login as sanity.io/manage. This is only for the
 helper commands (`typegen`, `seed`, `schema:deploy`). Running the site doesn't need it.
 
 **Only for a new Sanity project:** the site's address must be on the project's allow list,

@@ -13,8 +13,9 @@
 // pageQuery in src/lib/queries.ts if it has links, images or rich text, draw a real
 // thumbnail, and run npm run schema:deploy when it is ready.
 
-import {execFileSync} from 'node:child_process'
 import {existsSync, readFileSync, writeFileSync} from 'node:fs'
+
+import {run} from './run.mjs'
 
 const input = process.argv.slice(2).join(' ').trim()
 if (!input) {
@@ -133,7 +134,7 @@ if (!existsSync(paths.thumbnail)) {
 
 // 6. Types
 console.log(`Scaffolded "${title}" (${type}). Running typegen...`)
-execFileSync('npm', ['run', 'typegen'], {stdio: 'inherit'})
+run('npm', ['run', 'typegen'], {stdio: 'inherit'})
 
 console.log(`
 Done. Files:

@@ -14,8 +14,9 @@ production build, 13th Dec 2026). Keep it there.
 
 ## What the starter already does
 
-- **No JavaScript for visitors.** Pages are plain HTML and CSS. The only script is the phone menu
-  (a few lines). Preview tools load only for editors.
+- **Almost no JavaScript for visitors.** Pages are plain HTML and CSS. The scripts are small and
+  run after the page shows: the phone menu, the scroll reveal (`Motion.astro`) and hover
+  prefetch. Preview tools load only for editors.
 - **Next page loads on hover** (Astro `prefetch`), so clicks feel instant. A link that changes
   something when opened (like Exit preview) gets `data-astro-prefetch="false"`.
 - **CSS is inlined** in each page (`build.inlineStylesheets`), so nothing blocks the first paint.
@@ -28,6 +29,7 @@ production build, 13th Dec 2026). Keep it there.
   - Every image has `width` and `height` (no layout shift), `srcset` widths and a `sizes` value
     that matches the layout, so phones download small files.
   - The first section's image is the main one: `loading="eager"` and `fetchpriority="high"`.
+    On a list (the blog page, a Post List at the top), the first card's image is.
     Every other image is `loading="lazy"`. `decoding="async"` on all.
   - `<link rel="preconnect">` to `cdn.sanity.io` so the main image starts sooner.
   - The Studio warns (doesn't block) when an upload is over 2 MB or 3200 px (`sanity/imageCheck.ts`).
@@ -45,7 +47,9 @@ production build, 13th Dec 2026). Keep it there.
   `priority` prop so the image loads first when the section is at the top of a page.
 - Use the right tag first (`button`, `a`, `nav`, `h2`), ARIA only for what the tag can't say.
   Icon-only buttons and links get an `aria-label`. Decorative icons get `aria-hidden="true"`.
-- Headings follow the page outline: a section's heading is `h2`, items inside it `h3`.
+- Headings follow the page outline: a section's heading is `h2`, items inside it `h3`, or `h2`
+  when the section has no heading. Only the Hero has an `h1`; a page without one gets a hidden
+  `h1` with its title (`PageBuilder.astro`).
 - `<iframe>` embeds get a `title` and `loading="lazy"`.
 - Fonts: use Astro's Fonts API (see "Fonts" below), never a Google Fonts `<link>`.
 - No new client-side JavaScript or third-party script without a reason. Each one costs points.
@@ -110,7 +114,9 @@ quickest way to lose PageSpeed points.
 ## How to check
 
 Run PageSpeed Insights on the live or staging URL (mobile and desktop) for the homepage, one
-inner page and one blog post. Push a branch to get a Vercel preview URL if the change isn't live
+inner page and one blog post. Until launch, `robots.txt` blocks crawlers (previews always do), so
+SEO there scores below 100 for "Page is blocked from indexing" only. That is expected: read the
+other SEO checks, and check SEO again on the live domain after `PUBLIC_INDEXABLE=true`. Push a branch to get a Vercel preview URL if the change isn't live
 yet (there is no local preview server with the Vercel adapter). **Never judge speed on
 `npm run dev`:** it serves unminified files plus Astro's dev toolbar,
 so Lighthouse there scores in the 50s to 60s and flags "Minify JavaScript", "Reduce unused

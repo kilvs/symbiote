@@ -14,7 +14,14 @@ const securityHeaders = {
   'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
 }
 
-export const onRequest = defineMiddleware(async ({cookies, locals}, next) => {
+export const onRequest = defineMiddleware(async ({cookies, locals, url, redirect}, next) => {
+  // One address per page: /about/ goes to /about, so Google doesn't see two copies.
+  // The Studio (/admin) and API routes handle their own paths.
+  if (url.pathname.length > 1 && url.pathname.endsWith('/') && !/^\/(admin|api)(\/|$)/.test(url.pathname)) {
+    // Leading slashes collapse too, so //evil.com/ can't become a link to another site.
+    return redirect('/' + url.pathname.replace(/^\/+|\/+$/g, '') + url.search, 301)
+  }
+
   locals.draftMode = isDraftMode(cookies)
   const response = await next()
   for (const [name, value] of Object.entries(securityHeaders)) response.headers.set(name, value)

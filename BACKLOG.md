@@ -26,8 +26,12 @@ Later or maybe:
 - [ ] Sanity agent toolkit skills: read, adapt into the shared skills folder.
 - [ ] `llms.txt` route for AI search engines (idea from Verso).
 - [ ] `@sanity/code-input` for highlighted code fields, if plain text boxes feel rough.
+- [ ] Run `npm run setup` once on a Windows PC to confirm the new runner (`scripts/run.mjs`).
+- [ ] Small cleanups from the 16th Dec review: unique IDs for repeated goo edges (demo only), the section scaffold's placeholder colours (old green theme), `h3` declared twice in `global.css`, import order and stacked comments in `PageBuilder.astro`, date locale from Site settings instead of `en-AU`, a `permissions:` block in each workflow.
 
 ## Done
+
+- [x] 16th Dec 2026: review fixes. First blog card image loads first; card titles step to h2 without a section heading, hidden h1 on pages without a Hero; draft cookie expires after 8 hours; open redirect closed; setup scripts run on Windows; logo and favicon uploads resized; one URL per page (no trailing slash, no canonical on noindex pages); bad URLs no longer break a page; `/blog` in the sitemap; 404 description and a Studio warning for the default description; launch step for `PUBLIC_INDEXABLE` in the README.
 
 - [x] 13th Dec 2026: crawlers blocked by default for new builds (pull request #12); the template's own site sets `PUBLIC_INDEXABLE=true` and stays indexable. The owner pushes directly; pull requests are for others.
 

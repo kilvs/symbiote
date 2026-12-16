@@ -14,5 +14,5 @@ if (!page) return (await redirectFor(Astro.url)) ?? Astro.rewrite('/404')
 ---
 
 <Layout title={page.title ?? ''} seo={page.seo} customCode={page.customCode}>
-  <PageBuilder documentId={page._id} documentType={page._type} sections={page.sections} />
+  <PageBuilder documentId={page._id} documentType={page._type} title={page.title ?? ''} sections={page.sections} />
 </Layout>

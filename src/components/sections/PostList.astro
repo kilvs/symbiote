@@ -2,16 +2,18 @@
 import type {SectionOf} from '../../lib/types'
 import PostCard from '../PostCard.astro'
 
-type Props = SectionOf<'postList'>
+type Props = SectionOf<'postList'> & {priority?: boolean}
 
-const {heading, limit, posts} = Astro.props
+const {heading, limit, posts, priority} = Astro.props
+// Without a section heading, the card titles are the next level down from the page's h1.
+const cardHeading = heading ? 3 : 2
 ---
 
 <section class="section">
   <div class="container stack">
     {heading && <h2>{heading}</h2>}
     <ul class="post-list">
-      {posts.slice(0, limit ?? 3).map((post) => <li><PostCard post={post} /></li>)}
+      {posts.slice(0, limit ?? 3).map((post, index) => <li><PostCard post={post} headingLevel={cardHeading} priority={priority && index === 0} /></li>)}
     </ul>
   </div>
 </section>

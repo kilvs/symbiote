@@ -79,6 +79,14 @@ export const settings = defineType({
       group: 'seo',
       description:
         'Used by every page that leaves its own SEO fields empty. Schema markup here goes on every page (for example your Organization).',
+      // Pages without their own description (the blog page, most new pages) fall back to this one.
+      // Without it they have none, which Google and PageSpeed's SEO check flag.
+      validation: (rule) =>
+        rule
+          .custom((value: {description?: string} | undefined) =>
+            value?.description?.trim() ? true : 'Add a default meta description: pages without their own use it.',
+          )
+          .warning(),
     }),
     defineField({
       group: 'redirects',

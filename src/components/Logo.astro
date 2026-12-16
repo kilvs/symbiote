@@ -8,9 +8,18 @@ interface Props {
 // The logo from Site settings, or the site name as text when there is none.
 const {settings} = Astro.props
 const name = settings?.siteName ?? 'Website'
+const logo = settings?.logo
+
+// The logo shows 2rem (32px) tall. An SVG is used as it is. A PNG or WebP is resized to 64px tall
+// (sharp on high-density screens) and sent as AVIF or WebP, so a large upload doesn't slow every page.
+const height = 32
+const isSvg = logo?.url?.endsWith('.svg')
+const src = logo?.url && (isSvg ? logo.url : `${logo.url}?h=${height * 2}&auto=format`)
+// Width and height keep the space for the logo while it loads, so the header doesn't jump.
+const width = logo?.width && logo?.height ? Math.round((logo.width / logo.height) * height) : undefined
 ---
 
-{settings?.logo ? <img class="logo" src={settings.logo} alt={name} /> : name}
+{src ? <img class="logo" src={src} alt={name} width={width} height={width ? height : undefined} /> : name}
 
 <style>
   .logo { display: block; height: 2rem; width: auto; }

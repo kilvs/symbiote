@@ -12,7 +12,7 @@ const posts = await loadQuery(postsQuery, {}, Astro.locals.draftMode)
     <div class="container stack">
       <h1>Blog</h1>
       <ul class="posts">
-        {posts.map((post) => <li><PostCard post={post} headingLevel={2} /></li>)}
+        {posts.map((post, index) => <li><PostCard post={post} headingLevel={2} priority={index === 0} /></li>)}
       </ul>
     </div>
   </section>

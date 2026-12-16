@@ -8,9 +8,11 @@ interface Props {
   post: PostsQueryResult[number]
   /** Heading level for the title: 2 on a page whose h1 is the list itself (the blog page), 3 under a section heading. */
   headingLevel?: 2 | 3
+  /** The first card on screen: its image is often the page's largest paint, so it loads first. */
+  priority?: boolean
 }
 
-const {post, headingLevel = 3} = Astro.props
+const {post, headingLevel = 3, priority = false} = Astro.props
 const Heading = `h${headingLevel}` as const
 const date = post.publishedAt && new Date(post.publishedAt).toLocaleDateString('en-AU', {dateStyle: 'long'})
 ---
@@ -18,7 +20,7 @@ const date = post.publishedAt && new Date(post.publishedAt).toLocaleDateString('
 <a class="post-card panel stack" href={post.href}>
   {/* The title names the link, so the image stays silent here; its alt text is used on the post page. */}
   {isImageWithAsset(post.image) && (
-    <SanityImage src={post.image} alt="" width={600} height={400} widths={imageWidths} sizes={imageSizes.card(3)} {...imageLoading()} />
+    <SanityImage src={post.image} alt="" width={600} height={400} widths={imageWidths} sizes={imageSizes.card(3)} {...imageLoading(priority)} />
   )}
   {date && <time datetime={post.publishedAt}>{date}</time>}
   <Heading>{post.title}</Heading>
