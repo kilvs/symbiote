@@ -31,6 +31,7 @@ Later or maybe:
 
 ## Done
 
+- [x] 16th Dec 2026: post card titles 24px on `/blog`, matching the homepage cards.
 - [x] 16th Dec 2026: review fixes. First blog card image loads first; card titles step to h2 without a section heading, hidden h1 on pages without a Hero; draft cookie expires after 8 hours; open redirect closed; setup scripts run on Windows; logo and favicon uploads resized; one URL per page (no trailing slash, no canonical on noindex pages); bad URLs no longer break a page; `/blog` in the sitemap; 404 description and a Studio warning for the default description; launch step for `PUBLIC_INDEXABLE` in the README.
 
 - [x] 13th Dec 2026: crawlers blocked by default for new builds (pull request #12); the template's own site sets `PUBLIC_INDEXABLE=true` and stays indexable. The owner pushes directly; pull requests are for others.

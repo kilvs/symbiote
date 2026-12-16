@@ -34,5 +34,6 @@ const date = post.publishedAt && new Date(post.publishedAt).toLocaleDateString('
   /* The whole card is a link: keep its text colours, and shift only the title on hover. */
   .post-card, .post-card:hover { color: var(--color-text); }
   .post-card:hover :is(h2, h3) { color: var(--link-hover-color); }
-  .post-card :is(h2, h3) { transition: color 0.2s ease; }
+  /* Card size at either heading level: h2 on the blog page is for the outline, not a bigger title. */
+  .post-card :is(h2, h3) { font-size: var(--text-h3); letter-spacing: -0.01em; transition: color 0.2s ease; }
 </style>
