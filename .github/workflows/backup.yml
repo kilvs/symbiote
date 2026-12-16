@@ -9,6 +9,10 @@ on:
     - cron: '0 16 * * *' # 16:00 UTC, about 2 or 3 am in Sydney
   workflow_dispatch: # also a "Run workflow" button
 
+# Read the code only: these jobs never write to the repo, so the token can't either.
+permissions:
+  contents: read
+
 jobs:
   backup:
     runs-on: ubuntu-latest

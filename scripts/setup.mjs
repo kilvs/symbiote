@@ -66,15 +66,21 @@ if (!name) {
   rl.close()
 }
 if (!name) fail('a project name is needed.')
+// Windows runs the CLI through cmd.exe, which reads % and " even inside quotes (scripts/run.mjs).
+if (process.platform === 'win32' && /[%"]/.test(name)) fail('leave % and " out of the project name.')
 
 step(1, 'Checking the Sanity login')
+// First make sure npx itself starts, so a missing Node.js isn't reported as a login problem.
+try {
+  run('npx', ['--version'], {stdio: 'pipe'})
+} catch {
+  fail('could not run npx. Check that Node.js is installed and on the PATH, then open a new terminal.')
+}
 try {
   const debug = sanity(['debug'], {quiet: true})
   if (!/Email:/.test(debug)) throw new Error()
   console.log('   Logged in.')
-} catch (error) {
-  // ENOENT means npx itself could not start, which is not a login problem.
-  if (error.code === 'ENOENT') fail('could not run npx. Check that Node.js is installed and on the PATH.')
+} catch {
   fail('not logged in to the Sanity CLI. Run: npx sanity login')
 }
 

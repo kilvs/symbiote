@@ -27,10 +27,10 @@ Later or maybe:
 - [ ] `llms.txt` route for AI search engines (idea from Verso).
 - [ ] `@sanity/code-input` for highlighted code fields, if plain text boxes feel rough.
 - [ ] Run `npm run setup` once on a Windows PC to confirm the new runner (`scripts/run.mjs`).
-- [ ] Small cleanups from the 16th Dec review: unique IDs for repeated goo edges (demo only), the section scaffold's placeholder colours (old green theme), `h3` declared twice in `global.css`, import order and stacked comments in `PageBuilder.astro`, date locale from Site settings instead of `en-AU`, a `permissions:` block in each workflow.
 
 ## Done
 
+- [x] 16th Dec 2026: review cleanups and edge cases. Goo edge IDs unique per section; `PageBuilder.astro` tidied; one `h3` rule; scaffold thumbnail in the theme colours; dates follow Site settings > Language; read-only workflow permissions; Windows setup refuses `%` and `"` and checks npx first; a trailing-slash URL with a redirect rule takes one hop; Exit preview link encoded; redirects match encoded paths; Studio path read from `sanity/env.ts` in the middleware.
 - [x] 16th Dec 2026: post card titles 24px on `/blog`, matching the homepage cards.
 - [x] 16th Dec 2026: review fixes. First blog card image loads first; card titles step to h2 without a section heading, hidden h1 on pages without a Hero; draft cookie expires after 8 hours; open redirect closed; setup scripts run on Windows; logo and favicon uploads resized; one URL per page (no trailing slash, no canonical on noindex pages); bad URLs no longer break a page; `/blog` in the sitemap; 404 description and a Studio warning for the default description; launch step for `PUBLIC_INDEXABLE` in the README.
 

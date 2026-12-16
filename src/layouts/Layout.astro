@@ -140,7 +140,7 @@ const footerCode = codeBlocks.map((code) => code?.footer).filter(Boolean)
     <Header settings={settings} />
     <main id="main"><slot /></main>
     <Footer settings={settings} />
-    {draftMode && <a class="exit-preview" href={`/api/draft-mode/disable?redirect=${Astro.url.pathname}`} data-astro-prefetch="false">Exit preview</a>}
+    {draftMode && <a class="exit-preview" href={`/api/draft-mode/disable?redirect=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`} data-astro-prefetch="false">Exit preview</a>}
     {footerCode.map((code) => <Fragment set:html={code} />)}
     <Motion />
     {/* Rendered only in preview, so visitors don't download its loader script.

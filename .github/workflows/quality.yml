@@ -17,6 +17,10 @@ on:
         description: Site URL to check
         required: true
 
+# Read the code only: these jobs never write to the repo, so the token can't either.
+permissions:
+  contents: read
+
 jobs:
   checks:
     if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'

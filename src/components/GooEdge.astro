@@ -6,8 +6,11 @@
 // Delete this file and its use in PageBuilder.astro when a build starts on a client's design.
 interface Props {
   edge: 'top' | 'bottom'
+  /** Unique on the page (the section's key), so each edge's filter has its own ID. */
+  id: string
 }
-const {edge} = Astro.props
+const {edge, id} = Astro.props
+const filterId = `goo-edge-${id}-${edge}`
 const band = 12 // thickness of the mass joined to the section
 
 // Uneven on purpose, so nothing repeats at a glance.
@@ -34,12 +37,12 @@ const tendrils = [
   <defs>
     {/* Blur the shapes together, then sharpen the edge back, so shapes that touch fuse. The
         filter and the band both start outside the picture, so the joined edge stays solid. */}
-    <filter id={`goo-edge-${edge}`} filterUnits="userSpaceOnUse" x="-30" y="-30" width="1500" height="180">
+    <filter id={filterId} filterUnits="userSpaceOnUse" x="-30" y="-30" width="1500" height="180">
       <feGaussianBlur stdDeviation="6" />
       <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
     </filter>
   </defs>
-  <g filter={`url(#goo-edge-${edge})`}>
+  <g filter={`url(#${filterId})`}>
     <rect x="-30" y="-30" width="1500" height={30 + band} />
     {swells.map(([x, rx, ry, s]) => <ellipse class="goo-edge_swell" cx={x} cy={band - 2} rx={rx} ry={ry} style={`--s: ${s}s; animation-delay: -${x % 5}s`} />)}
     {
