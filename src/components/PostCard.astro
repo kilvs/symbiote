@@ -1,6 +1,7 @@
 ---
 import {isImageWithAsset, SanityImage} from '@sanity/astro/image'
 
+import {formatDate} from '../lib/dates'
 import {imageLoading, imageSizes, imageWidths} from '../lib/images'
 import type {PostsQueryResult} from '../sanity.types'
 
@@ -14,7 +15,7 @@ interface Props {
 
 const {post, headingLevel = 3, priority = false} = Astro.props
 const Heading = `h${headingLevel}` as const
-const date = post.publishedAt && new Date(post.publishedAt).toLocaleDateString('en-AU', {dateStyle: 'long'})
+const date = post.publishedAt && formatDate(post.publishedAt, post.language)
 ---
 
 <a class="post-card panel stack" href={post.href}>

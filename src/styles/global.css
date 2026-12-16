@@ -55,9 +55,8 @@ body {
 h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.1; text-wrap: balance; }
 h1 { font-size: var(--text-h1); letter-spacing: -0.035em; }
 h2 { font-size: var(--text-h2); letter-spacing: -0.025em; }
-h3 { letter-spacing: -0.01em; }
+h3 { font-size: var(--text-h3); letter-spacing: -0.01em; }
 p { text-wrap: pretty; }
-h3 { font-size: var(--text-h3); }
 /* One hover for every text link: the colour shifts, nothing is drawn underneath. */
 a { color: var(--link-color); text-underline-offset: 0.2em; transition: color 0.2s ease; }
 a:hover { color: var(--link-hover-color); }

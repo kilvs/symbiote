@@ -128,7 +128,7 @@ writeFileSync(paths.builder, builder)
 if (!existsSync(paths.thumbnail)) {
   writeFileSync(
     paths.thumbnail,
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="600" height="400" fill="#f4f3ef"/><rect x="170" y="180" width="260" height="26" rx="4" fill="#2f5d50"/></svg>\n`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400"><rect width="600" height="400" fill="#0a0a0a"/><rect x="170" y="180" width="260" height="26" rx="4" fill="#fafafa"/></svg>\n`,
   )
 }
 

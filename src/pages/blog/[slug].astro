@@ -4,6 +4,7 @@ import {isImageWithAsset, SanityImage} from '@sanity/astro/image'
 
 import RichText from '../../components/RichText.astro'
 import Layout from '../../layouts/Layout.astro'
+import {formatDate} from '../../lib/dates'
 import {postQuery} from '../../lib/queries'
 import {imageLoading, imageSizes, imageWidths} from '../../lib/images'
 import {redirectFor} from '../../lib/redirects'
@@ -13,7 +14,7 @@ import {loadQuery} from '../../lib/sanity'
 const post = await loadQuery(postQuery, {slug: Astro.params.slug ?? ''}, Astro.locals.draftMode)
 if (!post) return (await redirectFor(Astro.url)) ?? Astro.rewrite('/404')
 
-const date = post.publishedAt && new Date(post.publishedAt).toLocaleDateString('en-AU', {dateStyle: 'long'})
+const date = post.publishedAt && formatDate(post.publishedAt, post.language)
 
 // Article schema built from the post's own fields, so editors don't have to write it.
 const articleSchema = {

@@ -16,7 +16,9 @@ const image = /* groq */ `alt, crop, hotspot, asset->{_id, url, metadata{lqip, d
 const richText = /* groq */ `..., _type == "imageWithAlt" => {${image}}`
 const seo = /* groq */ `seo{title, description, canonical, noIndex, schemaMarkup, "image": image.asset->url}`
 const customCode = /* groq */ `customCode{head, footer}`
-const postCard = /* groq */ `_id, title, excerpt, publishedAt, "href": "/blog/" + slug.current, image{${image}}`
+// The site language comes along so dates are written the way the site reads.
+const siteLanguage = /* groq */ `"language": *[_type == "settings"][0].language`
+const postCard = /* groq */ `_id, title, excerpt, publishedAt, "href": "/blog/" + slug.current, image{${image}}, ${siteLanguage}`
 
 export const settingsQuery = defineQuery(`*[_type == "settings"][0]{
   siteName,
@@ -63,6 +65,7 @@ export const postQuery = defineQuery(`*[_type == "post" && slug.current == $slug
   excerpt,
   image{${image}},
   body[]{${richText}},
+  ${siteLanguage},
   ${seo},
   ${customCode}
 }`)

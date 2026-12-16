@@ -34,7 +34,7 @@ export const settings = defineType({
       group: 'general',
       name: 'language',
       type: 'string',
-      description: 'Language and region code, for example en or en-AU. Tells browsers and Google what language the site is in.',
+      description: 'Language and region code, for example en or en-AU. Tells browsers and Google what language the site is in, and sets how dates read (en-AU: 10 December 2026, en: December 10, 2026).',
       initialValue: 'en',
       validation: (rule) =>
         rule.regex(/^[a-z]{2,3}(-[A-Z]{2})?$/, {name: 'language code'}).error('Use a code like en or en-AU.'),
