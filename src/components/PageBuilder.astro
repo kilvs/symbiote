@@ -17,6 +17,8 @@ import TextSection from './sections/TextSection.astro'
 interface Props {
   documentId: string
   documentType: string
+  /** The page title, used as the page's h1 when no Hero section gives it one. */
+  title: string
   sections: Section[] | null
 }
 
@@ -31,7 +33,10 @@ const components = {
   postList: PostList,
 } satisfies Record<Section['_type'], unknown>
 
-const {documentId, documentType, sections} = Astro.props
+const {documentId, documentType, title, sections} = Astro.props
+// Only the Hero has an h1. A page without one (a privacy page made of one Text section) gets a
+// hidden h1 with its title, so screen readers and search engines still know what it is.
+const hasHero = sections?.some((section) => section._type === 'hero')
 const {draftMode} = Astro.locals
 
 // In the visual editor, this marks each section so editors can click, drag to reorder,
@@ -44,6 +49,7 @@ const editAttribute = (key: string) =>
     : undefined
 ---
 
+{!hasHero && <h1 class="visually-hidden">{title}</h1>}
 {
   sections?.map((section, index) => {
     const Component = components[section._type]

@@ -25,7 +25,7 @@ export const settingsQuery = defineQuery(`*[_type == "settings"][0]{
   "favicon": favicon.asset->url,
   "webclip": webclip.asset->url,
   integrations,
-  "logo": logo.asset->url,
+  "logo": logo.asset->{url, "width": metadata.dimensions.width, "height": metadata.dimensions.height},
   footerText,
   navigation[]{${link}},
 

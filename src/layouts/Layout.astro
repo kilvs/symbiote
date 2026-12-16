@@ -12,6 +12,7 @@ import Footer from '../components/Footer.astro'
 import Header from '../components/Header.astro'
 import Motion from '../components/Motion.astro'
 import {toJsonLd} from '../lib/json-ld'
+import {parseUrl} from '../lib/links'
 import {settingsQuery} from '../lib/queries'
 import {loadQuery} from '../lib/sanity'
 
@@ -48,10 +49,16 @@ const description = stegaClean(seo?.description || settings?.seo?.description)
 const ogImage = seo?.image || settings?.seo?.image
 
 // Site settings > General. Site URL sets the domain for canonical tags; a page can point elsewhere.
+// One address per page: /about/ is sent to /about (middleware), and the canonical never ends in a slash.
+// A Site URL or canonical that isn't a full address yet falls back to this deployment's own.
 const siteUrl = stegaClean(settings?.siteUrl) || Astro.site
-const canonical = new URL(stegaClean(seo?.canonical) || Astro.url.pathname, siteUrl)
+const path = Astro.url.pathname.replace(/(.)\/+$/, '$1')
+const canonical = parseUrl(stegaClean(seo?.canonical) || path, siteUrl) ?? new URL(path, Astro.site ?? Astro.url)
 const language = stegaClean(settings?.language) || 'en'
-const favicon = settings?.favicon ?? '/favicon.svg'
+// An SVG favicon is used as it is; a PNG or JPG upload is cut down to 64px.
+const favicon = settings?.favicon
+  ? settings.favicon.endsWith('.svg') ? settings.favicon : `${settings.favicon}?w=64&h=64&fit=crop&fm=png`
+  : '/favicon.svg'
 
 // Site settings > Integrations. An ID only reaches the page if it has the right shape,
 // so a typo can't inject code. Like custom code, none of it runs in the editor preview.
@@ -84,7 +91,8 @@ const footerCode = codeBlocks.map((code) => code?.footer).filter(Boolean)
     <title>{metaTitle}</title>
     {description && <meta name="description" content={description} />}
     {seo?.noIndex && <meta name="robots" content="noindex" />}
-    <link rel="canonical" href={canonical} />
+    {/* A page hidden from search (like the 404) points nowhere: a canonical would ask Google to index it. */}
+    {!seo?.noIndex && <link rel="canonical" href={canonical} />}
     {/* Images come from Sanity's CDN: connect to it early so the main image arrives sooner. */}
     <link rel="preconnect" href="https://cdn.sanity.io" />
     <link rel="icon" href={favicon} />
@@ -133,11 +141,11 @@ const footerCode = codeBlocks.map((code) => code?.footer).filter(Boolean)
     <main id="main"><slot /></main>
     <Footer settings={settings} />
     {draftMode && <a class="exit-preview" href={`/api/draft-mode/disable?redirect=${Astro.url.pathname}`} data-astro-prefetch="false">Exit preview</a>}
-    {/* "in-place": typed text shows instantly, then the page quietly syncs with the server.
-        Experimental in @sanity/astro; the default (a full reload) can miss a fast edit. */}
     {footerCode.map((code) => <Fragment set:html={code} />)}
     <Motion />
-    {/* Rendered only in preview, so visitors don't download its loader script. */}
+    {/* Rendered only in preview, so visitors don't download its loader script.
+        "in-place": typed text shows instantly, then the page quietly syncs with the server.
+        Experimental in @sanity/astro; the default (a full reload) can miss a fast edit. */}
     {draftMode && <VisualEditing enabled experimental_refreshStrategy="in-place" />}
     {/* Vercel's tools load after the page and only when switched on in Site settings > Integrations. */}
     {integrations?.vercelSpeedInsights && <SpeedInsights />}

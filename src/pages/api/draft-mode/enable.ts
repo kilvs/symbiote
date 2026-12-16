@@ -3,7 +3,7 @@ import type {APIRoute} from 'astro'
 import {SANITY_API_READ_TOKEN} from 'astro:env/server'
 import {sanityClient} from 'sanity:client'
 
-import {DRAFT_COOKIE, draftCookieValue} from '../../../lib/draft-mode'
+import {DRAFT_COOKIE, DRAFT_HOURS, draftCookieValue} from '../../../lib/draft-mode'
 
 // The Studio's Visual tab opens this URL with a one-time secret. If Sanity confirms
 // the secret, we set the draft cookie and send the editor to the page they asked for.
@@ -21,7 +21,7 @@ export const GET: APIRoute = async ({request, cookies, redirect}) => {
     httpOnly: true,
     sameSite: 'lax',
     secure: import.meta.env.PROD,
-    maxAge: 60 * 60 * 8,
+    maxAge: 60 * 60 * DRAFT_HOURS,
   })
   return redirect(redirectTo, 307)
 }

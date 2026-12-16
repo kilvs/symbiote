@@ -15,10 +15,11 @@
 // It stops if sanity/env.ts already points at a project other than the starter's,
 // so it never re-points a site that is already set up. Add --force to run it anyway.
 
-import {execFileSync} from 'node:child_process'
 import {existsSync, readFileSync, writeFileSync, copyFileSync} from 'node:fs'
 import {hostname} from 'node:os'
 import {createInterface} from 'node:readline/promises'
+
+import {run} from './run.mjs'
 
 const STARTER_PROJECT_ID = 'ng5mkpei'
 const ENV_TS = 'sanity/env.ts'
@@ -39,7 +40,7 @@ const fail = (text) => {
 
 // Runs the Sanity CLI. quiet: capture output instead of showing it.
 function sanity(cliArgs, {quiet = false} = {}) {
-  return execFileSync('npx', ['sanity', ...cliArgs], {
+  return run('npx', ['sanity', ...cliArgs], {
     encoding: 'utf8',
     stdio: quiet ? ['inherit', 'pipe', 'pipe'] : 'inherit',
   })
@@ -71,7 +72,9 @@ try {
   const debug = sanity(['debug'], {quiet: true})
   if (!/Email:/.test(debug)) throw new Error()
   console.log('   Logged in.')
-} catch {
+} catch (error) {
+  // ENOENT means npx itself could not start, which is not a login problem.
+  if (error.code === 'ENOENT') fail('could not run npx. Check that Node.js is installed and on the PATH.')
   fail('not logged in to the Sanity CLI. Run: npx sanity login')
 }
 
@@ -122,14 +125,14 @@ if (token) {
 
 step(6, 'Deploying the schema')
 try {
-  execFileSync('npm', ['run', 'schema:deploy'], {stdio: 'inherit'})
+  run('npm', ['run', 'schema:deploy'], {stdio: 'inherit'})
 } catch {
   console.log('   Schema deploy failed. Run it again later: npm run schema:deploy')
 }
 
 if (flag('seed')) {
   step(7, 'Importing the demo content')
-  execFileSync('npm', ['run', 'seed'], {stdio: 'inherit'})
+  run('npm', ['run', 'seed'], {stdio: 'inherit'})
 }
 
 console.log(`

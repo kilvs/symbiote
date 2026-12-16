@@ -81,7 +81,7 @@ From lightest to heaviest. Start at the top and move down only when the design n
 | **GSAP** with ScrollTrigger, SplitText | Pinned sections, scroll-scrubbed timelines, horizontal scroll, split-text headings, long sequences. What Webflow IX3 runs on; free, plugins included | about 35 to 40 KB, plus each plugin |
 | **Lottie** (dotLottie) | Illustrations animated in After Effects | 60 KB or more, plus each animation file. Use sparingly, lazy load, never in the first screen |
 
-Eugene's GSAP skill (`gsap`) has the patterns for GSAP work.
+For GSAP patterns, see gsap.com/docs (ScrollTrigger, SplitText and `gsap.matchMedia` for reduced motion).
 
 ## Sliders and smooth scroll (only when the design has them)
 

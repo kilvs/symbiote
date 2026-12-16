@@ -12,7 +12,7 @@ and commit messages never name clients or accounts.
 - 13th Dec 2026: Sanity project "Astro Sanity Starter" (`ng5mkpei`). Demo content seeded (named Symbiote since 13th Dec), schema deployed, preview token "Preview,
   Eugene Mac" in `.env`. Visual tab tested in Chrome: preview, click-to-edit, live typing, section
   menu, Move and the thumbnail Add menu all work. Drag by mouse not confirmed yet.
-- On GitHub (private) https://github.com/kilvs/symbiote (renamed from `astro-sanity-starter` 13th Dec 2026; the old URL redirects), `main` and `staging` kept
+- On GitHub (public since 13th Dec) https://github.com/kilvs/symbiote (renamed from `astro-sanity-starter` 13th Dec 2026; the old URL redirects), `main` and `staging` kept
   equal (13th Dec 2026). The first commit was reworded and force-pushed the same day. Includes
   schema markup, custom code, tabs, grouped sidebar, auto slugs, "Blogs", logo, phone menu, and
   site settings (Site URL, language, favicon, redirects with CSV, integrations, canonical).
@@ -31,12 +31,14 @@ and commit messages never name clients or accounts.
   to the new repo, repository_dispatch Events switched on so the checks start after each deploy. `main` is protected: others reach it by pull request, the owner (repo admin) pushes to
   `staging` and `main` directly, no pull request (since 13th Dec 2026). `main` and `staging`
   block force pushes and deletion.
-- Next: a client demo (Monday 14th Dec) from the PC with `docs/SETUP.md`, then the first client build.
+- 16th Dec 2026: review fixes pushed to `staging` and `main` (see the decision log). Live PageSpeed before them: 100 across on mobile and desktop, `/blog` mobile 99 once (first card image loaded lazy). Open: confirm `npm run setup` on Windows; small cleanups in `BACKLOG.md`.
+- Next: the first client build.
 
 ## Decision log (newest first)
 
 | Date | Who | Decision |
 |---|---|---|
+| 16th Dec 2026 | Eugene | Gaps review (code review plus live Lighthouse) and fixes, pushed straight to `staging` and `main`. Claude: the first blog card image is eager with `fetchpriority="high"` (it was the LCP on `/blog`); card titles are h2 when a Card Grid or Post List has no heading, and a page without a Hero gets a hidden h1 with its title; the draft cookie signs an expiry (8 hours), so a copied cookie or an old share link stops working, and old-style cookies are refused (editors reopen the Visual tab once); `disable` checks the redirect is same-origin (`/\evil.com` passed the old text check); `scripts/run.mjs` starts npm and npx through a shell on Windows with quoted arguments; raster logos resized to 64px tall with width and height, raster favicons to 64px, SVGs untouched; middleware sends `/about/` to `/about` (not `/admin` or `/api`), the canonical never ends in a slash and noindex pages have none; `parseUrl` stops a half-typed Site URL or link from returning a 500; `/blog` in the sitemap (so the a11y test covers it); the 404 has its own description and the Studio warns when the default meta description is empty; README launch steps for `PUBLIC_INDEXABLE` and the default description; docs no longer name the owner's accounts. Small cleanups left in `BACKLOG.md`. |
 | 15th Dec 2026 | Eugene | Code review guide for the Reviewer role (`docs/code-review.md`), so a developer new to the repo can take a build over: the handover test, the checks against `AGENTS.md`, only findings the reviewer is sure of, Must fix / Should fix / Nit, a "Ready to merge?" verdict and a teach mode. Claude Code gets it as `.claude/agents/code-reviewer.md`, which points at the guide, so other agents read the same rules. Pointers in `AGENTS.md` and `docs/agent-team.md`. Adapted from Anthropic's pr-review-toolkit and obra/superpowers (credits in the guide). |
 | 13th Dec 2026 | Eugene | The owner's own changes skip pull requests: commit, then push `staging` and `main` directly. GitHub's branch rule for `main` no longer applies to admins; everyone else still needs a pull request, and Dependabot's updates still arrive as pull requests. |
 | 13th Dec 2026 | Eugene | Crawler block merged as the default for new builds (pull request #12). The template's own site sets `PUBLIC_INDEXABLE=true` on Vercel production and was redeployed, so it stays indexable. |
