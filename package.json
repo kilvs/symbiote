@@ -34,7 +34,7 @@
     "@vercel/speed-insights": "^2.1.1",
     "astro": "^7.5.1",
     "astro-portabletext": "^1.0.1",
-    "groq": "~6.28.2",
+    "groq": "~7.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-is": "^19.3.1",
